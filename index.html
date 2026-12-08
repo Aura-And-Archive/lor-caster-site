@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="dark light" />
     <link rel="icon" type="image/png" href="lor-caster-logo-transparent.png" />
     <meta name="description" content="LOR™ Caster — one Return Cast a day. Cast the cord, read where it lands." />
-    <title>LOR™ Caster — The Return Cast</title>
+    <title>LOR™ Caster — The LOR Caster</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -675,13 +675,10 @@
   <body>
     <div class="wrap">
       <div class="topbar">
-        <span class="brand-kicker">Law of Return™ · Divination Instrument</span>
+        <span class="brand-kicker">Law of Return™ · Forcast Instrument</span>
         <div class="topbar-actions">
           <button type="button" class="icon-pill" id="soundToggle" aria-pressed="true" title="Toggle ritual sound effects">
             <span id="soundIcon">🔊</span> <span id="soundLabel">Sound On</span>
-          </button>
-          <button type="button" class="icon-pill" id="themeToggle" title="Switch between Obsidian Gold and Warm Parchment">
-            <span id="themeIcon">☀</span> <span id="themeLabel">Parchment</span>
           </button>
         </div>
       </div>
@@ -690,22 +687,22 @@
         <div class="logo-emblem">
           <img src="lor-caster-logo-transparent.png" alt="LOR™ Caster Seal" />
         </div>
-        <h1>The Return Cast</h1>
-        <p>Toss the cord. Read where it lands — in Mind, Body, and Spirit.</p>
+        <h1>The LOR Caster</h1>
+        <p>Toss your cord. Read where it lands — Gain insight into your Mind, Body, and Spirit.</p>
         <div class="gold-rule" aria-hidden="true"></div>
       </header>
 
       <div class="daily-banner" id="dailyBanner" role="note">
         <span class="pill">Daily Rite</span>
-        <p><strong>One cast a day.</strong> <span id="dailyBannerText">You receive one Return Cast each calendar day — plus one narrower follow-up cast as part of that same reading. It resets at midnight in your local time.</span></p>
+        <p><strong>One cast per day.</strong> <span id="dailyBannerText">You are alloted one FREE Cast a day — if you require further insight, cast a narrower follow-up throw for that same reading. resets happen midnight each following day.</span></p>
       </div>
 
       <div id="tomorrowPanel" hidden></div>
 
       <section class="question-card" aria-label="Your question">
-        <label class="flabel" for="questionInput">Your question — optional</label>
+        <label class="flabel" for="questionInput">Your question? — optional</label>
         <input type="text" id="questionInput" placeholder="e.g. Is this relationship giving back what I put into it?" autocomplete="off" />
-        <p class="area-hint" id="areaHint">Hold one question in mind, then cast. Leave blank for a general snapshot.</p>
+        <p class="area-hint" id="areaHint">Breath deeply while you hold your question in mind, cast whenever feels right. Leave blank for a general energetic snapshot.</p>
       </section>
 
       <div class="layout">
@@ -715,20 +712,20 @@
           </div>
           <div class="stage-status" id="stageStatus" role="status">
             <span class="dot" aria-hidden="true"></span>
-            <span id="stageStatusText">Flick the cord across the mat, or tap Toss.</span>
+            <span id="stageStatusText">Flick your cord across the mat, or click "Toss my cord".</span>
           </div>
           <div class="controls">
-            <button type="button" class="primary" id="castBtn">Toss the cord</button>
+            <button type="button" class="primary" id="castBtn">Toss my cord</button>
             <button type="button" class="accent" id="traceBtn" disabled>Show my reading</button>
             <button type="button" id="resetBtn" disabled>Start over</button>
           </div>
-          <p class="hint">A landing is final, and once your reading is shown the cast is sealed for today. After a reading you may ask one narrower follow-up and cast once more — part of today's cast, not a second one.</p>
+          <p class="hint">Please do be mindful, as all landings are final, and once your full reading is shown, the LOR Caster is sealed until tomorrow. Be sure to ask yoour narrower follow-up question to further expand upon that days reading.</p>
         </section>
 
         <section class="reading" aria-label="Reading" aria-live="polite">
           <div class="reading-empty" id="readingEmpty">
-            <h2>The Cloth Awaits</h2>
-            <p>Hold your question, flick the cord across the mat, and tap “Show my reading.”</p>
+            <h2>The caster Awaits</h2>
+            <p>Hold your question, flick your cord across the mat, and click "Show my reading."</p>
           </div>
           <div id="readingOut"></div>
         </section>
@@ -737,7 +734,7 @@
       <details class="annex" id="annex">
         <summary>How to read the cloth — reference</summary>
         <div class="annex-body">
-          <p><strong>How it works:</strong> Ask (one question) → Cast (flick or tap Toss — no re-toss) → Read (follow the cord from The Seeker to The Landing) → Follow up (one narrower question, one more cast, compared to the first).</p>
+          <p><strong>How it works:</strong> Ask (breath deeply) → Cast (flick or autocast — no re-tossing) → Read (follow along on your cords journey as it travels from The Seeker to The Landing) → Follow up (if needed - do one final recast while mentally holding onto your narrower question ).</p>
           <div class="shells" aria-label="The two cowrie shells">
             <div><span class="shell-chip light" aria-hidden="true"></span><p><strong>Light cowrie · The Seeker</strong><br /><span>— where you start</span></p></div>
             <div><span class="shell-chip dark" aria-hidden="true"></span><p><strong>Dark cowrie · The Landing</strong><br /><span>— where it settles</span></p></div>
