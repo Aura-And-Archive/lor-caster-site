@@ -1,182 +1,353 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="obsidian">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark light" />
     <link rel="icon" type="image/png" href="lor-caster-logo-transparent.png" />
     <meta name="description" content="LOR™ Caster — one Return Cast a day. Cast the cord, read where it lands." />
-    <title>LOR™ Caster — Return Cast</title>
+    <title>LOR™ Caster — The Return Cast</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <style>
       :root {
-        color-scheme: light dark;
-        --bg: #f2ede4;
-        --panel: #faf7f1;
-        --panel-2: #ece5d8;
-        --ink: #221c15;
-        --ink-soft: #5d5344;
-        --line: #d8cdb8;
+        --font-display: "Cinzel", "Iowan Old Style", Palatino, Georgia, serif;
+        --font-serif: "Cormorant Garamond", "Iowan Old Style", Palatino, Georgia, serif;
+        --font-sans: "Plus Jakarta Sans", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+
+        /* Default: Nocturnal Obsidian & Aged Gold Parchment */
+        --bg: #0c0a08;
+        --bg-radial: radial-gradient(circle at 50% 0%, #1d1710 0%, #0c0a08 62%, #070605 100%);
+        --panel: #14110d;
+        --panel-2: #1c1711;
+        --panel-glass: rgba(22, 18, 13, 0.88);
+        --ink: #efe6d4;
+        --ink-soft: #b6a88e;
+        --ink-muted: #867963;
+        --line: rgba(212, 175, 106, 0.22);
+        --line-strong: rgba(212, 175, 106, 0.48);
+        --accent: #a678d9;
+        --accent-deep: #5c348a;
+        --accent-soft: rgba(166, 120, 217, 0.13);
+        --gold: #d4af6a;
+        --gold-bright: #f0d290;
+        --gold-soft: rgba(212, 175, 106, 0.12);
+        --cloth: #110e0b;
+        --cloth-ring: #d4af6a;
+        --shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+        --glow-gold: 0 0 28px rgba(212, 175, 106, 0.14);
+      }
+
+      html[data-theme="parchment"] {
+        --bg: #efe7d8;
+        --bg-radial: radial-gradient(circle at 50% 0%, #faf5eb 0%, #efe7d8 65%, #e3d7c1 100%);
+        --panel: #f9f4ea;
+        --panel-2: #ede3d1;
+        --panel-glass: rgba(249, 244, 234, 0.92);
+        --ink: #1f1912;
+        --ink-soft: #594e3f;
+        --ink-muted: #7c6f5c;
+        --line: rgba(142, 104, 42, 0.25);
+        --line-strong: rgba(142, 104, 42, 0.52);
         --accent: #5b2a86;
-        --accent-soft: #efe7f7;
-        --gold: #9a6b1f;
-        --cloth: #1b1712;
-        --cloth-ring: #c9bfa8;
-        --silver: #d7d9de;
-        --shadow: 0 10px 30px rgba(34, 28, 21, 0.12);
+        --accent-deep: #431d66;
+        --accent-soft: rgba(91, 42, 134, 0.09);
+        --gold: #9c7127;
+        --gold-bright: #b88732;
+        --gold-soft: rgba(156, 113, 39, 0.11);
+        --cloth: #15110d;
+        --cloth-ring: #d4af6a;
+        --shadow: 0 14px 36px rgba(34, 26, 16, 0.12);
+        --glow-gold: 0 0 24px rgba(156, 113, 39, 0.10);
       }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #100e0c;
-          --panel: #1a1713;
-          --panel-2: #242019;
-          --ink: #ece5d5;
-          --ink-soft: #b3a78f;
-          --line: #3a342a;
-          --accent: #b48ce0;
-          --accent-soft: #2b2140;
-          --gold: #d8ab5e;
-          --cloth: #171310;
-          --cloth-ring: #8f846c;
-          --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-        }
-      }
+
       * { box-sizing: border-box; }
       html, body { margin: 0; padding: 0; }
       body {
-        background: var(--bg);
+        background-color: var(--bg);
+        background-image: var(--bg-radial);
         color: var(--ink);
-        font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
-        line-height: 1.55;
+        font-family: var(--font-sans);
+        line-height: 1.6;
         -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+        position: relative;
       }
-      h1, h2, h3, .serif {
-        font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+
+      /* Subtle woven grain overlay across the page */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.035;
+        background-image: radial-gradient(var(--gold) 0.75px, transparent 0.75px);
+        background-size: 18px 18px;
+      }
+
+      h1, h2 {
+        font-family: var(--font-display);
         font-weight: 600;
-        line-height: 1.2;
+        letter-spacing: 0.04em;
+        line-height: 1.22;
       }
+      h3, .serif {
+        font-family: var(--font-serif);
+        font-weight: 600;
+        line-height: 1.25;
+      }
+
       button {
         min-height: 44px;
         min-width: 44px;
         font: inherit;
+        font-weight: 600;
+        font-size: 0.92rem;
+        letter-spacing: 0.02em;
         cursor: pointer;
         border-radius: 10px;
-        border: 1px solid var(--line);
-        background: var(--panel);
+        border: 1px solid var(--line-strong);
+        background: var(--panel-2);
         color: var(--ink);
-        padding: 0.6rem 1.1rem;
+        padding: 0.62rem 1.15rem;
+        transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
       }
-      button:hover { border-color: var(--ink-soft); }
-      button:disabled { opacity: 0.45; cursor: not-allowed; }
+      button:hover:not(:disabled) {
+        border-color: var(--gold);
+        box-shadow: 0 4px 16px rgba(212, 175, 106, 0.16);
+        transform: translateY(-1px);
+      }
+      button:active:not(:disabled) { transform: translateY(0); }
+      button:disabled { opacity: 0.42; cursor: not-allowed; }
+
+      button.primary {
+        background: linear-gradient(135deg, #d8b572 0%, #b3873d 100%);
+        color: #120e09;
+        border-color: #ebd096;
+        font-weight: 700;
+        box-shadow: 0 6px 20px rgba(212, 175, 106, 0.22);
+      }
+      button.primary:hover:not(:disabled) {
+        background: linear-gradient(135deg, #e5c585 0%, #c49647 100%);
+        box-shadow: 0 8px 26px rgba(212, 175, 106, 0.34);
+      }
+
+      button.accent {
+        background: linear-gradient(135deg, #6c3ba1 0%, #4b2475 100%);
+        border-color: #a678d9;
+        color: #f7f1ff;
+        font-weight: 700;
+        box-shadow: 0 6px 20px rgba(108, 59, 161, 0.28);
+      }
+      button.accent:hover:not(:disabled) {
+        background: linear-gradient(135deg, #7d48b8 0%, #582b87 100%);
+      }
       button.accent:disabled {
         background: var(--panel-2);
         border-color: var(--line);
+        color: var(--ink-muted);
+        box-shadow: none;
+        opacity: 0.55;
+      }
+
+      button.icon-pill {
+        min-height: 36px;
+        padding: 0.35rem 0.78rem;
+        font-size: 0.8rem;
+        border-radius: 999px;
+        background: var(--panel);
+        border: 1px solid var(--line);
         color: var(--ink-soft);
-        opacity: 1;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
       }
-      button.primary {
-        background: var(--ink);
-        color: var(--bg);
-        border-color: var(--ink);
-        font-weight: 600;
-      }
-      @media (prefers-color-scheme: dark) {
-        button.primary { background: var(--ink); color: #171310; }
-      }
-      button.accent {
-        background: var(--accent);
-        border-color: var(--accent);
-        color: #fff;
-        font-weight: 600;
-      }
-      @media (prefers-color-scheme: dark) {
-        button.accent { color: #17101f; }
-      }
+      button.icon-pill:hover { color: var(--gold-bright); border-color: var(--gold); }
+
       input[type="text"] {
-        min-height: 44px;
+        min-height: 46px;
         width: 100%;
         font: inherit;
-        padding: 0.55rem 0.8rem;
+        font-size: 1rem;
+        padding: 0.65rem 0.95rem;
         border-radius: 10px;
-        border: 1px solid var(--line);
-        background: var(--panel);
+        border: 1px solid var(--line-strong);
+        background: rgba(0, 0, 0, 0.25);
         color: var(--ink);
+        transition: border-color 0.18s ease, box-shadow 0.18s ease;
       }
-      input[type="text"]:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-      label.flabel { display: block; font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 0.35rem; }
+      html[data-theme="parchment"] input[type="text"] {
+        background: #fffcf6;
+      }
+      input[type="text"]::placeholder { color: var(--ink-muted); }
+      input[type="text"]:focus {
+        outline: none;
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px var(--gold-soft);
+      }
 
-      .wrap { max-width: 1180px; margin: 0 auto; padding: 1rem 1rem 3rem; }
-      .question-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1rem 1.1rem;box-shadow:var(--shadow);margin-bottom:1rem}
-      .question-card label.flabel{margin-bottom:.4rem}
-      .essence{font-size:1.08rem;line-height:1.6;background:var(--panel-2);border-radius:12px;padding:1rem 1.1rem;margin:0 0 1rem}
-      .wit-compact{margin:0 0 .9rem} .wit-compact h3{font-size:1rem;margin:0 0 .2rem} .wit-compact h3 span{color:var(--accent)} .wit-compact p{margin:0;color:var(--ink)}
-      .honesty-line{border-left:3px solid var(--accent);padding:.6rem .8rem;background:var(--accent-soft);border-radius:0 10px 10px 0;margin:0 0 1rem} .honesty-line strong{display:block;font-size:.82rem;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-bottom:.2rem}
-      details.cast-details, details.annex{border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;background:var(--panel);margin-top:1rem} details.cast-details summary, details.annex summary{cursor:pointer;font-weight:700;font-family:"Iowan Old Style",Palatino,Georgia,serif} details.annex{margin-top:1.5rem} details.annex .annex-body{margin-top:.8rem} details.annex h3{margin:1rem 0 .3rem;font-size:1rem} details.annex p, details.annex li{color:var(--ink-soft);font-size:.95rem} details.annex p strong, details.annex li strong{color:var(--ink)}
-      .intro { max-width: 44rem; margin-bottom: 1.25rem; }
-      .intro h1 { font-size: 2rem; margin: 0 0 0.4rem; }
-      .intro p { margin: 0; color: var(--ink-soft); font-size: 1.02rem; }
-      .intro p strong { color: var(--ink); }
+      label.flabel {
+        display: block;
+        font-family: var(--font-display);
+        font-size: 0.78rem;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 0.45rem;
+      }
 
-      .step-card {
+      .wrap {
+        position: relative;
+        z-index: 1;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 1.25rem 1.15rem 3.5rem;
+      }
+
+      /* Top Utility Bar */
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+        flex-wrap: wrap;
+      }
+      .brand-kicker {
+        font-family: var(--font-display);
+        font-size: 0.74rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--gold);
+        opacity: 0.9;
+      }
+      .topbar-actions {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+      }
+
+      /* Ceremonial Header */
+      .intro {
+        text-align: center;
+        max-width: 44rem;
+        margin: 0 auto 1.4rem;
+        padding: 0.4rem 0 0.9rem;
+        position: relative;
+      }
+      .logo-emblem {
+        width: 74px;
+        height: 74px;
+        margin: 0 auto 0.65rem;
+        border-radius: 50%;
+        padding: 6px;
+        background: radial-gradient(circle, rgba(212, 175, 106, 0.18) 0%, rgba(20, 17, 13, 0.9) 75%);
+        border: 1px solid var(--line-strong);
+        box-shadow: var(--glow-gold), 0 8px 22px rgba(0, 0, 0, 0.45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .logo-emblem img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+      .intro h1 {
+        font-size: clamp(1.75rem, 3.4vw, 2.35rem);
+        margin: 0 0 0.35rem;
+        color: var(--ink);
+        text-shadow: 0 2px 14px rgba(0, 0, 0, 0.4);
+      }
+      .intro p {
+        margin: 0;
+        font-family: var(--font-serif);
+        font-size: 1.22rem;
+        font-style: italic;
+        color: var(--ink-soft);
+      }
+      .gold-rule {
+        height: 1px;
+        max-width: 260px;
+        margin: 0.95rem auto 0;
+        background: linear-gradient(90deg, transparent 0%, var(--gold) 50%, transparent 100%);
+        opacity: 0.65;
+      }
+
+      /* Daily Cadence Banner */
+      .daily-banner {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--gold);
+        border-radius: 12px;
+        padding: 0.85rem 1.05rem;
+        margin-bottom: 1.15rem;
+        display: flex;
+        gap: 0.8rem;
+        align-items: flex-start;
+        box-shadow: var(--shadow);
+      }
+      .daily-banner strong { color: var(--gold); }
+      .daily-banner p { margin: 0; font-size: 0.92rem; line-height: 1.5; color: var(--ink-soft); }
+      .daily-banner .pill {
+        flex: none;
+        background: var(--gold-soft);
+        border: 1px solid var(--line-strong);
+        color: var(--gold);
+        font-family: var(--font-display);
+        font-size: 0.68rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-weight: 700;
+        padding: 0.28rem 0.62rem;
+        border-radius: 999px;
+        margin-top: 0.12rem;
+      }
+
+      /* Question Card */
+      .question-card {
         background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 16px;
-        padding: 1.3rem 1.4rem;
-        box-shadow: var(--shadow);
-        margin-bottom: 1.5rem;
-        max-width: 62rem;
+        padding: 1.1rem 1.25rem;
+        box-shadow: var(--shadow), var(--glow-gold);
+        margin-bottom: 1.35rem;
       }
-      .step-card h2 { margin: 0 0 0.45rem; font-size: 1.35rem; }
-      .step-card h2 .step-num { color: var(--accent); margin-right: 0.45rem; }
-      .step-card p { margin: 0 0 0.7rem; color: var(--ink-soft); }
-      .step-card p strong { color: var(--ink); }
-      .step-card p:last-child { margin-bottom: 0; }
-      .area-hint { font-size: 0.92rem; color: var(--ink-soft); margin-top: 0.5rem; min-height: 1.4rem; }
-      .area-hint strong { color: var(--accent); }
+      .area-hint {
+        font-size: 0.9rem;
+        color: var(--ink-soft);
+        margin: 0.55rem 0 0;
+        min-height: 1.35rem;
+      }
+      .area-hint strong { color: var(--gold); }
 
-      .shells { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 1rem; }
-      @media (max-width: 480px) { .shells { grid-template-columns: 1fr; } }
-      .shells div { display: flex; align-items: center; gap: 0.65rem; background: var(--panel-2); border-radius: 10px; padding: 0.6rem 0.75rem; }
-      .shells p { margin: 0; font-size: 0.9rem; color: var(--ink); }
-      .shells p span { color: var(--ink-soft); font-size: 0.85rem; }
-      .shell-chip { flex: none; width: 34px; height: 24px; border-radius: 50%; position: relative; }
-      .shell-chip::after { content: ""; position: absolute; left: 5px; right: 5px; top: 50%; height: 2px; transform: translateY(-50%); border-radius: 2px; }
-      .shell-chip.light { background: #f0e7d2; border: 1.5px solid #b8a888; }
-      .shell-chip.light::after { background: #8a7a5c; }
-      .shell-chip.dark { background: #241a12; border: 1.5px solid #6d5c43; }
-      .shell-chip.dark::after { background: #d8cdb2; }
-
-      .legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin-top: 1rem; }
-      @media (max-width: 560px) { .legend { grid-template-columns: 1fr; } }
-      .legend div { background: var(--panel-2); border-radius: 10px; padding: 0.6rem 0.75rem; }
-      .legend h3 { margin: 0 0 0.15rem; font-size: 0.98rem; }
-      .legend p { margin: 0; font-size: 0.85rem; color: var(--ink-soft); }
-      .legend p strong { color: var(--ink); }
-      .bands { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin-top: 0.6rem; }
-      @media (max-width: 560px) { .bands { grid-template-columns: 1fr; } }
-      .bands div { border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.75rem; }
-      .bands h3 { margin: 0 0 0.15rem; font-size: 0.98rem; }
-      .bands h3 span { color: var(--gold); margin-right: 0.3rem; }
-      .bands p { margin: 0; font-size: 0.85rem; color: var(--ink-soft); }
-      .themes-line { margin-top: 0.9rem; font-size: 0.92rem; }
-      .how-steps { margin: 0.4rem 0 0; padding-left: 1.25rem; color: var(--ink-soft); }
-      .how-steps li { margin-bottom: 0.3rem; }
-      .how-steps strong { color: var(--ink); }
-
-      .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
-      @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+      /* Main Two-Column Stage + Reading Layout */
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+        gap: 1.6rem;
+        align-items: start;
+      }
+      @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
 
       .stage-card {
         background: var(--panel);
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        padding: 1rem;
-        box-shadow: var(--shadow);
+        border: 1px solid var(--line-strong);
+        border-radius: 18px;
+        padding: 1.1rem;
+        box-shadow: var(--shadow), var(--glow-gold);
+        position: relative;
       }
       .stage-frame {
         position: relative;
-        border-radius: 12px;
+        border-radius: 14px;
         overflow: hidden;
         background: var(--cloth);
+        border: 1px solid var(--line-strong);
+        box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.85);
       }
       canvas#cloth {
         display: block;
@@ -186,124 +357,347 @@
         cursor: grab;
       }
       canvas#cloth:active { cursor: grabbing; }
+
       .stage-status {
-        display: flex; align-items: center; gap: 0.55rem;
-        margin-top: 0.85rem; min-height: 1.6rem;
-        color: var(--ink-soft); font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin-top: 0.9rem;
+        min-height: 1.6rem;
+        color: var(--ink-soft);
+        font-size: 0.93rem;
       }
       .stage-status .dot {
-        width: 10px; height: 10px; border-radius: 50%;
-        background: var(--gold); flex: none;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--gold);
+        box-shadow: 0 0 10px var(--gold);
+        flex: none;
       }
-      .stage-status.live .dot { background: var(--accent); }
-      .controls { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; }
-      .hint { font-size: 0.88rem; color: var(--ink-soft); margin-top: 0.6rem; }
+      .stage-status.live .dot {
+        background: var(--accent);
+        box-shadow: 0 0 12px var(--accent);
+        animation: pulseDot 1.3s infinite ease-in-out;
+      }
+      @keyframes pulseDot {
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.35); opacity: 0.65; }
+      }
 
-      .reading { min-height: 200px; }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+        margin-top: 0.85rem;
+      }
+      .hint {
+        font-size: 0.84rem;
+        color: var(--ink-muted);
+        margin: 0.75rem 0 0;
+        line-height: 1.5;
+      }
+
+      /* Reading Card & Keepsake Styling */
+      .reading { min-height: 220px; }
       .reading-empty {
-        border: 1px dashed var(--line);
-        border-radius: 16px;
-        padding: 1.5rem;
+        border: 1px dashed var(--line-strong);
+        border-radius: 18px;
+        padding: 2.2rem 1.6rem;
+        text-align: center;
         color: var(--ink-soft);
         background: var(--panel);
-      }
-      .reading-empty h2 { margin: 0 0 0.4rem; color: var(--ink); font-size: 1.3rem; }
-      .reading-empty p { margin: 0; }
-      .reading-card {
-        background: var(--panel);
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        padding: 1.4rem;
         box-shadow: var(--shadow);
       }
-      .reading-card h2 { margin: 0 0 0.2rem; font-size: 1.45rem; }
-      .reading-card .q-echo { color: var(--ink-soft); font-style: italic; margin: 0 0 1rem; font-size: 1.05rem; }
-      .path-line {
-        font-family: "Iowan Old Style", Palatino, Georgia, serif;
-        font-size: 1.05rem;
-        background: var(--accent-soft);
-        border-radius: 10px;
-        padding: 0.7rem 0.9rem;
-        margin: 0 0 1rem;
+      .reading-empty h2 {
+        margin: 0 0 0.5rem;
+        color: var(--gold);
+        font-size: 1.25rem;
       }
-      .r-sec { margin: 0 0 1.15rem; }
-      .r-sec > h3 {
-        margin: 0 0 0.45rem; font-size: 1.08rem;
-        padding-bottom: 0.3rem; border-bottom: 1px solid var(--line);
+      .reading-empty p {
+        margin: 0;
+        font-family: var(--font-serif);
+        font-size: 1.15rem;
+        font-style: italic;
       }
-      .r-sec > h3 .wit { color: var(--accent); margin-right: 0.4rem; }
-      .r-sec p { margin: 0 0 0.7rem; }
-      .r-sec p:last-child { margin-bottom: 0; }
-      .facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
-      .facts li { background: var(--panel-2); border-radius: 8px; padding: 0.5rem 0.75rem; font-size: 0.95rem; }
-      .honesty {
-        background: var(--accent-soft);
-        border-radius: 10px;
-        padding: 0.9rem 1rem;
-      }
-      .honesty p { margin: 0; }
-      .next-cycle {
-        border-left: 4px solid var(--gold);
-        background: var(--panel-2);
-        border-radius: 0 10px 10px 0;
-        padding: 0.9rem 1rem;
-        margin: 0 0 1.1rem;
-      }
-      .next-cycle h3 { margin: 0 0 0.25rem; font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold); font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif; }
-      .next-cycle p { margin: 0; font-size: 1.02rem; }
-      .stats { font-size: 0.85rem; color: var(--ink-soft); border-top: 1px solid var(--line); padding-top: 0.7rem; margin-bottom: 1rem; }
 
-      .followup {
+      .reading-card {
+        background: var(--panel);
+        border: 1px solid var(--line-strong);
+        border-radius: 18px;
+        padding: 1.55rem;
+        box-shadow: var(--shadow), var(--glow-gold);
+        position: relative;
+      }
+      .reading-card::before {
+        content: "";
+        position: absolute;
+        inset: 7px;
         border: 1px solid var(--line);
         border-radius: 12px;
-        padding: 1rem 1.1rem;
-        margin-top: 1.2rem;
+        pointer-events: none;
+      }
+      .reading-card > * { position: relative; z-index: 1; }
+
+      .reading-card h2 {
+        margin: 0 0 0.25rem;
+        font-size: 1.42rem;
+        color: var(--gold-bright);
+      }
+      html[data-theme="parchment"] .reading-card h2 { color: var(--gold); }
+
+      .reading-card .q-echo {
+        color: var(--ink-soft);
+        font-family: var(--font-serif);
+        font-style: italic;
+        margin: 0 0 1rem;
+        font-size: 1.15rem;
+      }
+
+      .path-line {
+        font-family: var(--font-display);
+        font-size: 0.86rem;
+        letter-spacing: 0.06em;
+        color: var(--gold);
+        background: var(--gold-soft);
+        border: 1px solid var(--line-strong);
+        border-radius: 10px;
+        padding: 0.72rem 0.95rem;
+        margin: 0 0 1.05rem;
+      }
+
+      .essence {
+        font-size: 1.03rem;
+        line-height: 1.68;
+        background: var(--panel-2);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 1.1rem 1.15rem;
+        margin: 0 0 1.1rem;
+      }
+
+      .next-cycle {
+        border-left: 3px solid var(--gold);
+        background: linear-gradient(90deg, var(--gold-soft) 0%, var(--panel-2) 100%);
+        border-radius: 0 12px 12px 0;
+        padding: 0.95rem 1.05rem;
+        margin: 0 0 1.1rem;
+      }
+      .next-cycle h3 {
+        margin: 0 0 0.3rem;
+        font-size: 0.76rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--gold);
+        font-family: var(--font-display);
+      }
+      .next-cycle p { margin: 0; font-size: 0.98rem; color: var(--ink); }
+
+      .wit-compact { margin: 0 0 0.95rem; }
+      .wit-compact h3 {
+        font-family: var(--font-display);
+        font-size: 0.9rem;
+        letter-spacing: 0.05em;
+        margin: 0 0 0.25rem;
+        color: var(--ink);
+      }
+      .wit-compact h3 span { color: var(--gold); }
+      .wit-compact p { margin: 0; color: var(--ink-soft); font-size: 0.94rem; }
+
+      .honesty-line {
+        border-left: 3px solid var(--accent);
+        padding: 0.7rem 0.9rem;
+        background: var(--accent-soft);
+        border-radius: 0 10px 10px 0;
+        margin: 0.75rem 0 0.4rem;
+        font-size: 0.94rem;
+      }
+      .honesty-line strong {
+        display: block;
+        font-family: var(--font-display);
+        font-size: 0.74rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 0.25rem;
+      }
+
+      .honesty {
+        background: var(--accent-soft);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 0.9rem 1rem;
+        margin-top: 0.7rem;
+      }
+      .honesty p { margin: 0; font-size: 0.94rem; }
+
+      .facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+      .facts li {
+        background: var(--panel-2);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 0.55rem 0.8rem;
+        font-size: 0.9rem;
+        color: var(--ink-soft);
+      }
+      .facts li strong { color: var(--ink); }
+      .stats {
+        font-size: 0.83rem;
+        color: var(--ink-muted);
+        border-top: 1px solid var(--line);
+        padding-top: 0.75rem;
+        margin: 0.8rem 0 0.4rem;
+      }
+
+      details.cast-details, details.annex {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 0.85rem 1.05rem;
+        background: var(--panel);
+        margin-top: 0.9rem;
+      }
+      details.cast-details summary, details.annex summary {
+        cursor: pointer;
+        font-weight: 600;
+        font-family: var(--font-display);
+        font-size: 0.86rem;
+        letter-spacing: 0.06em;
+        color: var(--gold);
+      }
+      details.annex { margin-top: 1.75rem; }
+      details.annex .annex-body { margin-top: 0.9rem; }
+      details.annex h3 {
+        margin: 1.1rem 0 0.35rem;
+        font-family: var(--font-display);
+        font-size: 0.92rem;
+        letter-spacing: 0.06em;
+        color: var(--gold);
+      }
+      details.annex p, details.annex li { color: var(--ink-soft); font-size: 0.93rem; }
+      details.annex p strong, details.annex li strong { color: var(--ink); }
+
+      .shells { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin: 0.9rem 0; }
+      @media (max-width: 520px) { .shells { grid-template-columns: 1fr; } }
+      .shells div {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        background: var(--panel-2);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 0.65rem 0.8rem;
+      }
+      .shells p { margin: 0; font-size: 0.9rem; color: var(--ink); }
+      .shells p span { color: var(--ink-soft); font-size: 0.84rem; }
+      .shell-chip { flex: none; width: 34px; height: 24px; border-radius: 50%; position: relative; }
+      .shell-chip::after { content: ""; position: absolute; left: 5px; right: 5px; top: 50%; height: 2px; transform: translateY(-50%); border-radius: 2px; }
+      .shell-chip.light { background: #f0e7d2; border: 1.5px solid #b8a888; }
+      .shell-chip.light::after { background: #8a7a5c; }
+      .shell-chip.dark { background: #241a12; border: 1.5px solid #d4af6a; }
+      .shell-chip.dark::after { background: #e6d9b8; }
+
+      .followup {
+        border: 1px solid var(--line-strong);
+        border-radius: 14px;
+        padding: 1.1rem 1.15rem;
+        margin-top: 1.25rem;
         background: var(--panel-2);
       }
-      .followup h3 { margin: 0 0 0.3rem; font-size: 1.1rem; }
-      .followup p { margin: 0 0 0.7rem; font-size: 0.95rem; color: var(--ink-soft); }
-      .followup p strong { color: var(--ink); }
-      .followup .controls { margin-top: 0.7rem; }
-      .follow-note { font-size: 0.9rem; color: var(--accent); min-height: 1.3rem; margin-top: 0.5rem; }
+      .followup h3 {
+        margin: 0 0 0.3rem;
+        font-family: var(--font-display);
+        font-size: 0.96rem;
+        letter-spacing: 0.05em;
+        color: var(--gold);
+      }
+      .followup p { margin: 0 0 0.75rem; font-size: 0.92rem; color: var(--ink-soft); }
+      .followup .controls { margin-top: 0.75rem; }
+      .follow-note { font-size: 0.88rem; color: var(--accent); min-height: 1.2rem; margin: 0.5rem 0 0; }
 
-      .journal { margin-top: 2rem; }
-      .journal h2 { font-size: 1.3rem; margin: 0 0 0.6rem; }
-      .journal-empty { color: var(--ink-soft); }
-      .journal ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
-      .journal li {
-        background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+      .tomorrow-card {
+        background: var(--panel);
+        border: 1px solid var(--line-strong);
+        border-radius: 16px;
+        padding: 1.35rem 1.45rem;
+        box-shadow: var(--shadow), var(--glow-gold);
+        margin-bottom: 1.35rem;
+      }
+      .tomorrow-card h2 { margin: 0 0 0.4rem; font-size: 1.3rem; color: var(--gold); }
+      .tomorrow-card p { margin: 0 0 0.65rem; color: var(--ink-soft); }
+      .tomorrow-card .sig {
+        font-family: var(--font-display);
+        font-size: 0.86rem;
+        letter-spacing: 0.05em;
+        background: var(--gold-soft);
+        border: 1px solid var(--line-strong);
+        border-radius: 10px;
+        padding: 0.75rem 0.95rem;
+        color: var(--gold);
+        margin: 0 0 0.85rem;
+      }
+      .tomorrow-card .next {
+        border-left: 3px solid var(--gold);
+        background: var(--panel-2);
+        border-radius: 0 10px 10px 0;
         padding: 0.85rem 1rem;
       }
+      .tomorrow-card .next h3 {
+        margin: 0 0 0.25rem;
+        font-family: var(--font-display);
+        font-size: 0.75rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--gold);
+      }
+      .tomorrow-card .next p { margin: 0; color: var(--ink); }
+
+      .journal { margin-top: 2.2rem; }
+      .journal h2 {
+        font-size: 1.15rem;
+        margin: 0 0 0.65rem;
+        color: var(--gold);
+      }
+      .journal-empty { color: var(--ink-muted); font-size: 0.92rem; }
+      .journal ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
+      .journal li {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 0.95rem 1.1rem;
+      }
       .journal li .j-head { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-      .journal li .j-head strong { font-family: "Iowan Old Style", Palatino, Georgia, serif; }
-      .journal li time { color: var(--ink-soft); font-size: 0.85rem; }
-      .journal li p { margin: 0.3rem 0 0; font-size: 0.92rem; color: var(--ink-soft); }
+      .journal li .j-head strong { font-family: var(--font-serif); font-size: 1.08rem; color: var(--ink); }
+      .journal li time { color: var(--gold); font-size: 0.82rem; }
+      .journal li p { margin: 0.35rem 0 0; font-size: 0.9rem; color: var(--ink-soft); }
       .journal li p strong { color: var(--ink); }
-      .daily-banner{background:var(--accent-soft);border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;margin-bottom:1rem;display:flex;gap:.7rem;align-items:flex-start}
-      .daily-banner strong{color:var(--accent)}
-      .daily-banner p{margin:0;font-size:.95rem;line-height:1.5}
-      .daily-banner .pill{flex:none;background:var(--accent);color:#fff;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700;padding:.28rem .55rem;border-radius:999px;margin-top:.15rem}
-      @media (prefers-color-scheme: dark){.daily-banner .pill{color:#17101f}}
-      .tomorrow-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.25rem 1.35rem;box-shadow:var(--shadow);margin-bottom:1.25rem}
-      .tomorrow-card h2{margin:0 0 .35rem;font-size:1.35rem}
-      .tomorrow-card p{margin:0 0 .6rem;color:var(--ink-soft)}
-      .tomorrow-card p strong{color:var(--ink)}
-      .tomorrow-card .sig{font-family:"Iowan Old Style",Palatino,Georgia,serif;background:var(--accent-soft);border-radius:10px;padding:.7rem .9rem;color:var(--ink);margin:0 0 .8rem}
-      .tomorrow-card .next{border-left:4px solid var(--gold);background:var(--panel-2);border-radius:0 10px 10px 0;padding:.8rem 1rem}
-      .tomorrow-card .next h3{margin:0 0 .25rem;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
-      .tomorrow-card .next p{margin:0;color:var(--ink)}
     </style>
   </head>
   <body>
     <div class="wrap">
+      <div class="topbar">
+        <span class="brand-kicker">Law of Return™ · Divination Instrument</span>
+        <div class="topbar-actions">
+          <button type="button" class="icon-pill" id="soundToggle" aria-pressed="true" title="Toggle ritual sound effects">
+            <span id="soundIcon">🔊</span> <span id="soundLabel">Sound On</span>
+          </button>
+          <button type="button" class="icon-pill" id="themeToggle" title="Switch between Obsidian Gold and Warm Parchment">
+            <span id="themeIcon">☀</span> <span id="themeLabel">Parchment</span>
+          </button>
+        </div>
+      </div>
+
       <header class="intro">
-        <h1>The Lor Cast </h1>
-        <p>Toss your cord. Read where it lands — insight into Mind, Body, and Spirit.</p>
+        <div class="logo-emblem">
+          <img src="lor-caster-logo-transparent.png" alt="LOR™ Caster Seal" />
+        </div>
+        <h1>The Return Cast</h1>
+        <p>Toss the cord. Read where it lands — in Mind, Body, and Spirit.</p>
+        <div class="gold-rule" aria-hidden="true"></div>
       </header>
 
       <div class="daily-banner" id="dailyBanner" role="note">
-        <span class="pill">Public beta</span>
-        <p><strong>One free cast per day.</strong> <span id="dailyBannerText">You are alotted one free Law Of Return divination cast per calendar day — Your narrower follow-up cast is included in that same reading. Each prior cast resets at midnight in your local time. No account needed.</span></p>
+        <span class="pill">Daily Rite</span>
+        <p><strong>One cast a day.</strong> <span id="dailyBannerText">You receive one Return Cast each calendar day — plus one narrower follow-up cast as part of that same reading. It resets at midnight in your local time.</span></p>
       </div>
 
       <div id="tomorrowPanel" hidden></div>
@@ -311,11 +705,11 @@
       <section class="question-card" aria-label="Your question">
         <label class="flabel" for="questionInput">Your question — optional</label>
         <input type="text" id="questionInput" placeholder="e.g. Is this relationship giving back what I put into it?" autocomplete="off" />
-        <p class="area-hint" id="areaHint">Hold one question in mind, then cast. Leave blank for a general reading.</p>
+        <p class="area-hint" id="areaHint">Hold one question in mind, then cast. Leave blank for a general snapshot.</p>
       </section>
 
       <div class="layout">
-        <section class="stage-card" aria-label="Step 3: the casting mat">
+        <section class="stage-card" aria-label="The casting mat">
           <div class="stage-frame">
             <canvas id="cloth" width="720" height="720"></canvas>
           </div>
@@ -324,27 +718,26 @@
             <span id="stageStatusText">Flick the cord across the mat, or tap Toss.</span>
           </div>
           <div class="controls">
-            <button type="button" class="primary" id="castBtn">Toss my cord</button>
+            <button type="button" class="primary" id="castBtn">Toss the cord</button>
             <button type="button" class="accent" id="traceBtn" disabled>Show my reading</button>
             <button type="button" id="resetBtn" disabled>Start over</button>
           </div>
-          <p class="hint">Your landing is final, and once your entire reading is shown, the caster is sealed for the day. If you require further insight into your first cast, you may ask one narrower follow-up, and cast once more.</p>
+          <p class="hint">A landing is final, and once your reading is shown the cast is sealed for today. After a reading you may ask one narrower follow-up and cast once more — part of today's cast, not a second one.</p>
         </section>
 
         <section class="reading" aria-label="Reading" aria-live="polite">
           <div class="reading-empty" id="readingEmpty">
-            <h2>Your reading will appear here</h2>
-            <p>Toss your cord, watch it land, then tap “Show my reading.”</p>
+            <h2>The Cloth Awaits</h2>
+            <p>Hold your question, flick the cord across the mat, and tap “Show my reading.”</p>
           </div>
           <div id="readingOut"></div>
         </section>
       </div>
 
-      
       <details class="annex" id="annex">
         <summary>How to read the cloth — reference</summary>
         <div class="annex-body">
-          <p><strong>How it works:</strong> Ask (one question) → Cast (flick or tap Toss — no re-toss) → Read (follow your cord from The Seeker to The Landing) → Follow up (ask one narrower question, cast once again, compare to first reading).</p>
+          <p><strong>How it works:</strong> Ask (one question) → Cast (flick or tap Toss — no re-toss) → Read (follow the cord from The Seeker to The Landing) → Follow up (one narrower question, one more cast, compared to the first).</p>
           <div class="shells" aria-label="The two cowrie shells">
             <div><span class="shell-chip light" aria-hidden="true"></span><p><strong>Light cowrie · The Seeker</strong><br /><span>— where you start</span></p></div>
             <div><span class="shell-chip dark" aria-hidden="true"></span><p><strong>Dark cowrie · The Landing</strong><br /><span>— where it settles</span></p></div>
@@ -385,12 +778,173 @@
         var journalList = document.getElementById("journalList");
         var dailyBannerText = document.getElementById("dailyBannerText");
         var tomorrowPanel = document.getElementById("tomorrowPanel");
+        var soundToggle = document.getElementById("soundToggle");
+        var soundIcon = document.getElementById("soundIcon");
+        var soundLabel = document.getElementById("soundLabel");
+        var themeToggle = document.getElementById("themeToggle");
+        var themeIcon = document.getElementById("themeIcon");
+        var themeLabel = document.getElementById("themeLabel");
 
-        /* ---------- Once-a-day public beta gate (device / localStorage) ----------
-           One free cast per calendar day, resetting at local midnight.
-           The follow-up clarifying cast is part of the same day's cast.
-           Stored under one key; a record from a previous calendar day is
-           discarded on load. No account, no server. */
+        /* ---------- Theme Switcher (Obsidian Gold vs Warm Parchment) ---------- */
+        var THEME_KEY = "lor-caster-theme-v1";
+        function applyTheme(t) {
+          document.documentElement.setAttribute("data-theme", t);
+          if (t === "parchment") {
+            themeIcon.textContent = "☾";
+            themeLabel.textContent = "Obsidian";
+          } else {
+            themeIcon.textContent = "☀";
+            themeLabel.textContent = "Parchment";
+          }
+          try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+        }
+        try {
+          var savedTheme = localStorage.getItem(THEME_KEY);
+          if (savedTheme === "parchment" || savedTheme === "obsidian") applyTheme(savedTheme);
+        } catch (e) {}
+        themeToggle.addEventListener("click", function () {
+          var cur = document.documentElement.getAttribute("data-theme");
+          applyTheme(cur === "parchment" ? "obsidian" : "parchment");
+        });
+
+        /* ---------- Procedural Web Audio Engine (No external audio files) ---------- */
+        var soundEnabled = true;
+        var audioCtx = null;
+        var lastTickTime = 0;
+
+        function ensureAudio() {
+          if (!soundEnabled) return null;
+          if (!audioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume().catch(function () {});
+          }
+          return audioCtx;
+        }
+
+        soundToggle.addEventListener("click", function () {
+          soundEnabled = !soundEnabled;
+          soundToggle.setAttribute("aria-pressed", String(soundEnabled));
+          soundIcon.textContent = soundEnabled ? "🔊" : "🔇";
+          soundLabel.textContent = soundEnabled ? "Sound On" : "Muted";
+          if (soundEnabled) {
+            ensureAudio();
+            playChime(528, 0.14, 0.05);
+          }
+        });
+
+        /* Subtle woven cord brush while dragging */
+        function playDragBrush(speed) {
+          var ac = ensureAudio();
+          if (!ac) return;
+          var now = ac.currentTime;
+          if (now - lastTickTime < 0.075) return;
+          lastTickTime = now;
+          var osc = ac.createOscillator();
+          var gain = ac.createGain();
+          osc.type = "triangle";
+          var freq = 140 + Math.min(180, speed * 12);
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.65, now + 0.055);
+          gain.gain.setValueAtTime(0.018, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.055);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        }
+
+        /* Whoosh of cord release */
+        function playThrowWhoosh(power) {
+          var ac = ensureAudio();
+          if (!ac) return;
+          var now = ac.currentTime;
+          var bufferSize = Math.floor(ac.sampleRate * 0.24);
+          var buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+          var data = buffer.getChannelData(0);
+          for (var i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+          }
+          var noise = ac.createBufferSource();
+          noise.buffer = buffer;
+
+          var filter = ac.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.Q.value = 2.4;
+          var baseF = 240 + Math.min(260, power * 18);
+          filter.frequency.setValueAtTime(baseF, now);
+          filter.frequency.exponentialRampToValueAtTime(baseF * 1.65, now + 0.11);
+          filter.frequency.exponentialRampToValueAtTime(160, now + 0.24);
+
+          var gain = ac.createGain();
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.09, now + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(ac.destination);
+          noise.start(now);
+        }
+
+        /* Crisp ceramic/shell clack when a cowrie touches the mat */
+        function playShellClack(isLight) {
+          var ac = ensureAudio();
+          if (!ac) return;
+          var now = ac.currentTime;
+          var osc = ac.createOscillator();
+          var osc2 = ac.createOscillator();
+          var gain = ac.createGain();
+
+          osc.type = "sine";
+          osc2.type = "triangle";
+          var f1 = isLight ? 1480 : 1160;
+          var f2 = isLight ? 2920 : 2310;
+          osc.frequency.setValueAtTime(f1, now);
+          osc.frequency.exponentialRampToValueAtTime(f1 * 0.52, now + 0.065);
+          osc2.frequency.setValueAtTime(f2, now);
+          osc2.frequency.exponentialRampToValueAtTime(f2 * 0.45, now + 0.045);
+
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.07);
+
+          osc.connect(gain);
+          osc2.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc2.start(now);
+          osc.stop(now + 0.075);
+          osc2.stop(now + 0.075);
+        }
+
+        /* Warm singing-bowl harmonic chime */
+        function playChime(freq, duration, vol) {
+          var ac = ensureAudio();
+          if (!ac) return;
+          var now = ac.currentTime;
+          var dur = duration || 1.35;
+          var v = vol || 0.075;
+
+          var freqs = [freq, freq * 1.5, freq * 2];
+          var weights = [1, 0.35, 0.18];
+          freqs.forEach(function (f, idx) {
+            var osc = ac.createOscillator();
+            var gain = ac.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(f, now);
+            gain.gain.setValueAtTime(0.0008, now);
+            gain.gain.linearRampToValueAtTime(v * weights[idx], now + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0005, now + dur);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(now);
+            osc.stop(now + dur + 0.05);
+          });
+        }
+
+        /* ---------- Once-a-day public beta gate (device / localStorage) ---------- */
         var DAILY_KEY = "lor-return-cast-daily-v1";
         function todayKey() {
           var d = new Date();
@@ -422,30 +976,18 @@
         var W = 720, H = 720;
         var CX = W / 2, CY = H / 2, R = 318;
         var CENTRE_R = R * 0.16;
-        var EARTH_HALF = R * 0.085; /* half-width of the Earth band around the bisection line */
+        var EARTH_HALF = R * 0.085;
 
         var N = 44;
-        /* A shorter cord than the first rope build: about 1.4× the
-           circle's diameter (echoing the physical 36-inch cord on an
-           18-inch cloth, shortened a touch) — long enough to drape
-           across two or three regions, short enough that it does not
-           inevitably cross itself many times or spill off the mat. */
         var CORD_LEN = R * 2.8;
         var REST = CORD_LEN / (N - 1);
 
-        /* The three states of mankind. Spirit crowns the cloth; Body sits
-           lower-left; Mind lower-right. The bisection line (y = CY) passes
-           through all three lobes. */
         var LOBES = [
           { key: "spirit", name: "Spirit", short: "SPIRIT", angle: -Math.PI / 2,    meaning: "faith, meaning, and what you answer to" },
           { key: "body",   name: "Body",   short: "BODY",   angle: Math.PI * 5 / 6, meaning: "flesh, health, work, money, appetite, and rest" },
           { key: "mind",   name: "Mind",   short: "MIND",   angle: Math.PI / 6,     meaning: "thought, story, memory, and decision" }
         ];
 
-        /* Lobe geometry, shared by the drawing and the region measurement.
-           The Depths is the crescent inside the outer circle, below the
-           Earth line's lower reaches, outside all three lobe circles —
-           beneath Body and Mind. */
         var LOBE_DIST = R * 0.40, LOBE_RAD = R * 0.545;
         function lobeCenter(l) {
           return { x: CX + Math.cos(l.angle) * LOBE_DIST, y: CY + Math.sin(l.angle) * LOBE_DIST };
@@ -457,7 +999,6 @@
           lower:  { key: "lower",  name: "Lower Nature",  short: "Lower",  gloss: "the purgatory side — appetite, shadow, and consequence; not evil, just what has to be worked through" }
         };
 
-        /* Each state in its higher, earthly, and lower expression. */
         var STATE_EXPR = {
           spirit: {
             higher: "devotion, compassion, and quiet faith",
@@ -478,11 +1019,6 @@
 
         var pts = [];
         var state = "idle";
-        /* Hard lock: once a cast has landed — and above all once its reading
-           is shown — the cord is sealed. Dragging, flicking, and the Toss
-           button are all dead, and the canvas lets touches scroll the page
-           instead of grabbing the cord. Only Start over (or explicitly
-           arming the one follow-up cast) re-engages the cord. */
         var sealed = false;
         function setSealed(v) {
           sealed = v;
@@ -495,19 +1031,16 @@
         var savedCurrent = false;
         var castCount = 0;
 
-        /* Persistent cowrie orientations — the fix for the "ninja star"
-           spin. The old drawing took each shell's angle fresh from its
-           end segment every frame (atan2 of two neighbouring points), so
-           any jitter, a fresh random coil during a drag, or a segment
-           briefly flipping direction spun the shell wildly. Now each
-           shell owns a remembered angle that only ever eases toward the
-           end segment's direction: shortest-arc, heavily smoothed, and
-           hard-capped per frame, so a cowrie turns like a weighted shell
-           carried on a cord — slow and dignified, never spinning. */
+        /* Touchdown gold ripples for visual feedback when cowries hit the mat */
+        var ripples = [];
+        function spawnRipple(x, y, isLight) {
+          ripples.push({ x: x, y: y, r: 10, alpha: 0.85, isLight: isLight });
+        }
+
         var shellAng = [0, Math.PI];
         var shellAngInit = [false, false];
-        var SHELL_MAX_STEP = 0.05; /* radians per frame ≈ 3° — the cap */
-        var SHELL_MIN_SEG = 7;     /* px: shorter end segments are noise */
+        var SHELL_MAX_STEP = 0.05;
+        var SHELL_MIN_SEG = 7;
 
         function shortestArcDiff(from, to) {
           return Math.atan2(Math.sin(to - from), Math.cos(to - from));
@@ -517,8 +1050,6 @@
           var idx = light ? 0 : 1;
           var dx = p.x - toward.x, dy = p.y - toward.y;
           var segLen = Math.sqrt(dx * dx + dy * dy);
-          /* First sighting with a trustworthy segment: adopt it outright
-             (there is no previous angle to spin from). */
           if (!shellAngInit[idx]) {
             if (segLen >= SHELL_MIN_SEG) {
               shellAng[idx] = Math.atan2(dy, dx);
@@ -526,18 +1057,10 @@
             }
             return shellAng[idx];
           }
-          /* Frozen states: once landed / sealed (and while held in the
-             hand, where coilAt rebuilds the bundle with a fresh random
-             heading on every pointer move) the angle does not update at
-             all. A stuck (touchdown-anchored) shell is likewise frozen.
-             Only genuine flight may turn a shell, and only gently. */
           if (sealed || state !== "flying" || p.stuck) return shellAng[idx];
-          /* Noisy segment: too short to trust, or implausibly stretched
-             by a constraint yank — hold the current angle this frame. */
           if (segLen < SHELL_MIN_SEG || segLen > REST * 2.2) return shellAng[idx];
           var target = Math.atan2(dy, dx);
           var diff = shortestArcDiff(shellAng[idx], target);
-          /* Smooth heavily, then cap the per-frame turn. */
           var step = diff * 0.14;
           if (step > SHELL_MAX_STEP) step = SHELL_MAX_STEP;
           else if (step < -SHELL_MAX_STEP) step = -SHELL_MAX_STEP;
@@ -565,6 +1088,7 @@
           for (var i = 0; i < N; i++) {
             pts[i].x = snap[i].x; pts[i].y = snap[i].y;
             pts[i].ox = pts[i].x; pts[i].oy = pts[i].y;
+            pts[i].z = 0; pts[i].oz = 0;
             pts[i].stuck = true; pts[i].touched = true;
             pts[i].touchX = pts[i].x; pts[i].touchY = pts[i].y;
           }
@@ -584,7 +1108,7 @@
         function applyDailyGateUI() {
           if (!dailyRecord) return;
           if (dailyRecord.phase === "first") {
-            if (dailyBannerText) dailyBannerText.textContent = "Today\u2019s cast is complete — your one follow-up cast is still included today if you haven\u2019t used it. A new cast opens tomorrow at midnight, your local time. No account needed.";
+            if (dailyBannerText) dailyBannerText.textContent = "Today\u2019s cast is complete — your one follow-up cast is still included today if you haven\u2019t used it. A new cast opens tomorrow at midnight, your local time.";
             castBtn.disabled = true;
             questionInput.disabled = true;
             resetBtn.disabled = true;
@@ -600,7 +1124,6 @@
         }
         function markFirstComplete() {
           if (!analysis) return;
-          // buildNext is defined later; at call time (after tracing) it exists via hoisting? Function declarations are hoisted within IIFE, so safe.
           var ns = "";
           try { ns = buildNext(analysis); } catch (e) { ns = ""; }
           dailyRecord = {
@@ -631,15 +1154,9 @@
           dailyRecord.followNextStep = ns;
           saveDailyRecord();
           applyDailyGateUI();
-          // Replace the follow-up affordance area with the calm closing state is handled via tomorrow panel; also update status
           setStatus("Today\u2019s cast is complete — come back tomorrow for a new cast.", false);
         }
 
-        /* The resting coil: a loose held bundle built by walking the cord
-           with a slowly opening turn, so every segment is already at its
-           true rest length (REST) and the two ends finish well apart —
-           the Seeker and Landing cowries never overlap or blur together.
-           z is the cord's height above the cloth (0 = resting on it). */
         function coilAt(x, y, spin) {
           pts = [];
           var h = Math.random() * Math.PI * 2;
@@ -652,36 +1169,11 @@
             px += Math.cos(h) * REST;
             py += Math.sin(h) * REST;
           }
-          /* Centre the bundle on the hand, so the coil sits where it is
-             held — and a gentle release drops it right there. */
           var ccx = 0, ccy = 0;
           pts.forEach(function (p) { ccx += p.x; ccy += p.y; });
           ccx /= N; ccy /= N;
           pts.forEach(function (p) { p.x += x - ccx; p.y += y - ccy; p.ox = p.x; p.oy = p.y; });
         }
-
-        /* ---------- The throw: a genuine rope simulation ----------
-           There is no target shape any more. The cord is a chain of points
-           integrated with Verlet steps: each point keeps its own velocity,
-           is pulled down by gravity on the height axis while airborne,
-           loses energy to air drag in flight and to floor friction once it
-           touches the cloth. The tuning is a waxed cord on cloth, not a
-           rope on ice: air drag is heavy, throws are modest, and floor
-           friction bites hard — harder the slower a point moves — so a
-           section that touches down largely stays where it landed, with
-           only a short settle, while the rest is still travelling. That
-           staggered pinning is what drapes it. Stronger bending
-           resistance keeps the fall in open curves rather than tangles,
-           so a typical cast crosses itself 0–3 times. Near the circle's
-           edge a soft rim — the basket that used to catch the bones —
-           bleeds speed and nudges the cord back, so sliding completely
-           off the mat is exceptional; a shell can still land outside the
-           circle now and then, and that still means something. The fall
-           is caused by the throw — release point, direction, speed, and
-           spin/curl — plus a whisper of per-point turbulence in the air.
-           Nothing reshapes, guides, or snaps the cord at the end: it
-           settles where physics leaves it, and the reading measures the
-           points exactly as they lie. */
 
         function throwCord(vx, vy, originX, originY, spin) {
           if (dailyBlocksNewCast()) {
@@ -694,9 +1186,6 @@
             castQuestion = questionInput.value.trim();
             prevCast = null;
           }
-          /* FIXED (follow-up lens): a clarifying cast inherits the original
-             question's theme whenever its own wording carries no theme
-             keyword — "is he actually available?" stays a love reading. */
           var detectedKey = detectArea(castQuestion).key;
           if (followUpArmed && prevCast && detectedKey === "general") {
             castAreaKey = prevCast.areaKey;
@@ -704,19 +1193,12 @@
             castAreaKey = detectedKey;
           }
           if (spin == null) spin = (0.26 + Math.random() * 0.2) * (Math.random() < 0.5 ? -1 : 1);
-          /* Lay out the held coil at the release point, then impart the
-             throw: velocity peaks mid-cord and trails at both ends (the
-             way a real thrown rope behaves), plus a rotational swirl from
-             the spin, plus per-point jitter — so no two throws start from
-             the same shape or the same motion. */
           coilAt(originX, originY, spin);
           var speed = Math.sqrt(vx * vx + vy * vy);
+          playThrowWhoosh(speed);
           var ccx = 0, ccy = 0;
           pts.forEach(function (p) { ccx += p.x; ccy += p.y; });
           ccx /= N; ccy /= N;
-          /* Swirl scales with throw strength: a hard flick spins the coil
-             open in the air; a gentle release barely turns it. Kept low —
-             spin is seasoning, not the meal. */
           var swirl = 0.030 * spin * 8 * 0.30 * Math.min(1, speed / 10 + 0.2);
           for (var j = 0; j < N; j++) {
             var t = j / (N - 1);
@@ -724,8 +1206,8 @@
             var rx = pts[j].x - ccx, ry = pts[j].y - ccy;
             var pvx = vx * f + (-ry) * swirl + (Math.random() - 0.5) * 0.9;
             var pvy = vy * f + (rx) * swirl + (Math.random() - 0.5) * 0.9;
-            var pz = 8 + 14 * Math.sin(Math.PI * t) + Math.random() * 6;
-            var pvz = (1.6 + speed * 0.10) * (0.8 + 0.4 * Math.sin(Math.PI * t)) + (Math.random() - 0.5) * 0.5;
+            var pz = 10 + 18 * Math.sin(Math.PI * t) + Math.random() * 7;
+            var pvz = (1.8 + speed * 0.12) * (0.8 + 0.4 * Math.sin(Math.PI * t)) + (Math.random() - 0.5) * 0.5;
             pts[j].ox = pts[j].x - pvx;
             pts[j].oy = pts[j].y - pvy;
             pts[j].z = pz;
@@ -752,19 +1234,11 @@
         function stepPhysics() {
           var i, p, vx, vy, vz, moveSum = 0;
           var turb = frames < 70 ? (1 - frames / 70) : 0;
-          /* Snapshot frame-start positions: settle and sleep are judged on
-             ACTUAL displacement (integration + constraints), not just on
-             Verlet velocity. The old bug was exactly there — constraints
-             and bending moved a landed point without that movement ever
-             counting as velocity, so it was re-injected next frame as
-             fresh velocity and the shells kept slithering forward. */
           var startX = [], startY = [];
           for (i = 0; i < N; i++) { startX.push(pts[i].x); startY.push(pts[i].y); }
           for (i = 0; i < N; i++) {
             p = pts[i];
             if (p.stuck) {
-              /* Static friction has won: zero velocity, no integration,
-                 no rim pull. This point is pinned until the cast ends. */
               p.ox = p.x; p.oy = p.y; p.oz = p.z;
               continue;
             }
@@ -772,53 +1246,34 @@
             var isEnd = (i === 0 || i === N - 1);
             vx = p.x - p.ox; vy = p.y - p.oy; vz = (p.z - p.oz) * (airborne ? 0.99 : 0);
             if (airborne) {
-              /* Heavy air drag — a waxed cord, not a ribbon: even a hard
-                 flick sheds speed fast and falls short and soon. */
               var sp0 = Math.sqrt(vx * vx + vy * vy);
               var dr = 0.965 - Math.min(0.09, sp0 * 0.004);
               vx *= dr; vy *= dr;
-              vz -= 0.38; /* gravity, on the height axis — gentler than the
-                 first build, so sections stay airborne longer and land
-                 staggered, draping over sections already pinned */
+              vz -= 0.38;
               vx += (Math.random() - 0.5) * 0.22 * turb;
               vy += (Math.random() - 0.5) * 0.22 * turb;
-              /* Touchdown absorption (strengthened): if this step brings
-                 the point to the cloth, the impact kills almost all
-                 horizontal speed at once — shells keep 10%, interior
-                 points 18% — a thud and a grip, not a bounce and a slide. */
               if (p.z + vz <= 0) { var af = isEnd ? 0.10 : 0.18; vx *= af; vy *= af; }
             } else {
-              /* Floor friction with hard grip, shells heaviest: endpoints
-                 keep only ~28% of speed per step, interior ~42%, and
-                 the slower a point moves the harder it sticks. */
               var keep = isEnd ? 0.28 : 0.42;
               vx *= keep; vy *= keep;
               var sp1 = Math.sqrt(vx * vx + vy * vy);
               if (sp1 < 2.0) { vx *= 0.30; vy *= 0.30; }
               if (sp1 < 0.8) { vx *= 0.15; vy *= 0.15; }
             }
-            if (frames > 160) { vx *= 0.90; vy *= 0.90; } /* late friction only — never a reshaping */
+            if (frames > 160) { vx *= 0.90; vy *= 0.90; }
             p.ox = p.x; p.oy = p.y; p.oz = p.z;
             p.x += vx; p.y += vy; p.z += vz;
             if (p.z < 0) p.z = 0;
-            /* Touchdown anchor: the first frame a point reaches the cloth
-               records exactly where it landed. Every later frame clamps
-               the point to a few pixels of that anchor (see the
-               post-constraint pass), so a landed shell or section cannot
-               accumulate a slither no matter what pulls on it. */
             if (airborne && p.z <= 0.01 && !p.touched) {
               p.touched = true;
               p.touchX = p.x;
               p.touchY = p.y;
               p.touchFrame = frames;
+              if (i === 0 || i === N - 1) {
+                playShellClack(i === 0);
+                spawnRipple(p.x, p.y, i === 0);
+              }
             }
-            /* The basket rim — never applied to a stuck point, and never
-               to a landed point that has slowed down. The rim exists to
-               stop a flying or genuinely sliding cord leaving the mat;
-               applied to a landed, slow shell it was the slither itself:
-               shells that touched down outside the circle (bd 340-400)
-               were dragged 30-70px back toward the edge over ~40 frames.
-               A landed shell stays where it landed — outside included. */
             var bdx = p.x - CX, bdy = p.y - CY;
             var bd = Math.sqrt(bdx * bdx + bdy * bdy) || 0.0001;
             var rimR = R * 0.95;
@@ -833,13 +1288,6 @@
             if (p.y < 10) p.y = 10; if (p.y > H - 10) p.y = H - 10;
             moveSum += Math.abs(vx) + Math.abs(vy) + Math.abs(vz) * 0.5;
           }
-          /* Segment constraints: stuck points are true anchors (weight 0,
-             they do not move at all), touched-down shells are near-true
-             anchors (0.015), other touched-down points are very heavy
-             (0.045), airborne points move freely (1) and so absorb
-             almost all of any length correction. Bending never pushes a
-             stuck point and never pushes any touched-down point at all —
-             bending relaxation was the other half of the snake. */
           function cWeight(pt, idx) {
             if (pt.stuck) return 0;
             if (pt.touched) {
@@ -874,19 +1322,6 @@
               }
             }
           }
-          /* Post-constraint anchor clamp + sleep / static-friction pass.
-             First, any touched-down point is clamped to its touchdown
-             anchor: at most 2.6px of total post-touchdown travel for a
-             shell, 3.0px for an interior point — by construction, not
-             by tuning luck — and to at most 0.9px of movement in any
-             single later frame, so what little settle remains cannot
-             read as a slither. Then sleep is judged on the clamped
-             ACTUAL displacement: slow for one frame for a shell, two
-             for an interior point (or almost still for one) => stuck:
-             velocity zeroed (ox/oy synced, so constraint displacement
-             cannot be re-injected as velocity next frame). Slow-but-not-
-             yet-stuck landed points have their residual velocity damped
-             hard, so relaxation cannot accumulate into a slither. */
           var actualMove = 0, stuckCount = 0;
           for (i = 0; i < N; i++) {
             p = pts[i];
@@ -924,21 +1359,15 @@
             }
           }
           frames++;
-          /* Settling is detected on actual displacement, promptly: a
-             short run of negligible movement, or every point stuck.
-             No final snap — positions are exactly where friction left
-             them; on settle we only zero velocities. */
           var avgMove = actualMove / N;
           if (frames > 40 && avgMove < 0.28) { stillFrames++; } else { stillFrames = 0; }
           var allStuck = stuckCount >= N;
           if ((stillFrames > 10 || allStuck) && state === "flying") {
-            pts.forEach(function (q) { q.ox = q.x; q.oy = q.y; q.oz = q.z; q.stuck = true; });
+            pts.forEach(function (q) { q.ox = q.x; q.oy = q.y; q.oz = q.z; q.z = 0; q.stuck = true; });
             state = "settled";
             analysis = analyze();
-            /* The landing is final from this moment: seal the cord so an
-               accidental scroll-drag cannot destroy it before the reading
-               is shown. Toss stays disabled until Start over. */
             setSealed(true);
+            playChime(432, 1.4, 0.06);
             castBtn.disabled = true;
             castBtn.textContent = "Toss the cord";
             traceBtn.disabled = false;
@@ -963,9 +1392,6 @@
           var band = bandOf(y);
           if (d > R) return { key: "outside", name: "Outside the Circle", d: d, band: band };
           if (d < CENTRE_R) return { key: "centre", name: "The Middle", d: d, band: band };
-          /* The Depths: inside the circle, low, and outside every lobe
-             circle — the crescent beneath Body and Mind. Checked before
-             the edge so the crescent's rim still counts as Depths. */
           if (dy > R * 0.36) {
             var inAnyLobe = false;
             for (var li = 0; li < LOBES.length; li++) {
@@ -1073,27 +1499,10 @@
         function untouchedLobes(a) {
           return LOBES.filter(function (l) { return !a.lobesTouched[l.key]; });
         }
-        function visitedCount(a) {
-          var n = 0;
-          LOBES.forEach(function (l) { if (a.lobesTouched[l.key]) n++; });
-          return n;
-        }
         function pct(f) { return Math.round(f * 100) + "%"; }
-
-        /* ---------- Question theme detection ----------
-           The totality of a human life: love, hate/conflict, sex/desire,
-           money, work, family & children & home, body/health, grief/death,
-           power, freedom, friendship, betrayal, addiction/habit, fear,
-           shame, joy, purpose, and plain decisions. Order matters: the most
-           specific themes are tested before the broad ones. */
 
         function detectArea(q) {
           if (!q || !q.trim()) return LENSES.general;
-          /* Normalise possessives first ("child's" -> "child",
-             "children's" -> "children") — the old matcher required a
-             space after the keyword, so "my child's…" never matched
-             "child" and fell through to general. Curly apostrophes
-             from phone keyboards are folded to straight ones too. */
           var s = " " + q.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/'s\b/g, "").replace(/s'\b/g, "s").replace(/[^a-z0-9' ]/g, " ") + " ";
           function has() {
             for (var i = 0; i < arguments.length; i++) {
@@ -1101,11 +1510,6 @@
             }
             return false;
           }
-          /* Children being bullied / school trouble routes to Family,
-             children & home FIRST — it is a family question with a
-             conflict shading, not a general snapshot and not a bare
-             conflict reading. The family lens reads it as who carries
-             what and what protection/home should feel like. */
           if (has("bullied", "bullying", "bully", "bullies", "picked on", "teased", "teasing", "harassed", "harassing")) return LENSES.family;
           if (has("school", "classmate", "classmates", "playground", "teacher", "principal", "kindergarten", "nursery") && has("child", "children", "kid", "kids", "son", "daughter", "boy", "girl", "teen", "teenager", "youngster")) return LENSES.family;
           if (has("school")) return LENSES.family;
@@ -1133,7 +1537,7 @@
         questionInput.addEventListener("input", function () {
           var q = questionInput.value.trim();
           if (!q) {
-            areaHint.textContent = "Hold one question in mind, then cast. Leave blank for a general reading.";
+            areaHint.textContent = "Hold one question in mind, then cast. Leave blank for a general snapshot.";
             return;
           }
           var area = detectArea(q);
@@ -1143,14 +1547,6 @@
             areaHint.innerHTML = "Reading as <strong>" + area.name.toLowerCase() + "</strong> — " + area.focusShort + ".";
           }
         });
-
-        /* ---------- Theme lenses ----------
-           Every lens reads the SAME measured cast — lobe, band, centre,
-           crossings, absences, leakage — in the language of one theme of
-           human life, so a grief cast and a money cast built from identical
-           landings still say different, specific things.
-           untouched / startGloss / endAct are keyed by lobe and region:
-           spirit, body, mind, centre, circle, outside. */
 
         var LENSES = {
           love: {
@@ -1708,9 +2104,6 @@
 
         function lens() { return LENSES[castAreaKey] || LENSES.general; }
 
-        /* The Depths read through the question's theme: the lowest part of
-           the lower nature for THIS territory of life — compulsion, shame,
-           addiction, and survival, named without moralising. */
         function startGlossFor(key) {
           var g = lens().startGloss[key];
           if (g) return g;
@@ -1724,117 +2117,12 @@
           return lens().endAct.body;
         }
 
-        /* ---------- The four witnesses ----------
-           The reading is structured as four witnesses, echoing four bones
-           caught in a basket: the Seeker (where it enters), the Path (how it
-           travels), the Crossing (where it gets caught), the Landing (where
-           it settles). Every sentence below is built from this cast's own
-           measurements — lobe, band, proportions, centre, crossings,
-           absences, leakage — read through the question's theme lens. */
-
         function regionLabel(r) {
           if (r.key === "outside") return "outside the circle";
           if (r.key === "depths") return "in The Depths, beneath Body and Mind";
           if (r.key === "centre") return "in the Middle, on the " + BANDS[r.band].name + " side";
           if (r.key === "circle") return "on the Edge of the Circle, in " + BANDS[r.band].name;
           return "in " + r.name + ", " + BANDS[r.band].name;
-        }
-
-        function seekerWitness(a) {
-          var s = "The Seeker — the light cowrie, where you start — landed <strong>" + regionLabel(a.start) + "</strong>. " + startGlossFor(a.start.key);
-          if (isLobe(a.start.key)) {
-            s += " It enters through " + a.start.name + " in its " + BANDS[a.start.band].short.toLowerCase() + " expression: " + STATE_EXPR[a.start.key][a.start.band] + ".";
-          } else if (a.start.key !== "outside") {
-            s += " Its band is " + BANDS[a.start.band].name + " — " + BANDS[a.start.band].gloss + ".";
-          }
-          return s;
-        }
-
-        function pathWitness(a) {
-          var parts = [];
-          parts.push("From the Seeker, the cord travels: <strong>" + a.signature + "</strong>.");
-          var dom = lobeByKey(a.dominantLobe);
-          if (dom && a.lobeFrac[a.dominantLobe] > 0) {
-            var bands = a.lobeBand[a.dominantLobe];
-            var db = bands.higher >= bands.lower && bands.higher >= bands.earth ? "higher" : (bands.lower >= bands.earth ? "lower" : "earth");
-            parts.push("Most of the cord — " + pct(a.lobeFrac[a.dominantLobe]) + " of it — runs through <strong>" + dom.name + "</strong> (" + dom.meaning + "), and within " + dom.name + " it leans " + BANDS[db].short.toLowerCase() + ": " + STATE_EXPR[dom.key][db] + ". That weighting is the centre of gravity of this whole situation.");
-          }
-          var shares = LOBES.filter(function (l) { return a.lobesTouched[l.key] && l.key !== a.dominantLobe; })
-            .map(function (l) { return l.name + " " + pct(a.lobeFrac[l.key]); });
-          if (shares.length) parts.push("The rest divides between " + shares.join(" and ") + ".");
-          parts.push("Across the whole cast, " + pct(a.bandFrac.higher) + " of the cord runs in your <strong>Higher Nature</strong>, " + pct(a.bandFrac.earth) + " on the <strong>Earth line</strong>, and " + pct(a.bandFrac.lower) + " in your <strong>Lower Nature</strong> — so on balance this cast leans <strong>" + BANDS[a.dominantBand].name + "</strong>: " + BANDS[a.dominantBand].gloss + ".");
-          if (a.depthsFrac > 0) parts.push("And " + pct(a.depthsFrac) + " of the cord sinks into <strong>The Depths</strong> — the crescent beneath Body and Mind, the lowest part of the Lower Nature, where compulsion, addiction, shame, and survival drag a person below thought and flesh.");
-          if (a.touchesCentre) parts.push("Along the way the cord <strong>passes through the Middle</strong> — even as it spreads across the states, the path keeps returning to the centre instead of flying apart.");
-          else parts.push("The cord <strong>never touches the Middle</strong> — the whole journey happens around a centre it doesn't visit.");
-          return parts.join(" ");
-        }
-
-        function crossingWitness(a) {
-          var L = lens();
-          if (a.crossings === 0) {
-            return "The cord <strong>never crosses itself</strong>. Nothing in this cast is caught: no point where the path doubles back and snags on itself. Whatever tension you're carrying about this, the cast itself is untangled — " + L.crossLow.charAt(0).toLowerCase() + L.crossLow.slice(1);
-          }
-          var s = "The cord crosses itself <strong>" + a.crossings + (a.crossings === 1 ? " time" : " times") + "</strong>";
-          if (a.crossingZones.length) s += ", and it gets caught in <strong>" + a.crossingZones.join(", ") + "</strong> — read those as the exact spots where this gets stuck: where the path meets itself coming back and has to negotiate with its own history";
-          s += ". ";
-          s += (a.crossings >= 4 ? "This is a heavily caught cast — " + L.crossHigh : "The catching is light — " + L.crossLow);
-          return s;
-        }
-
-        function landingWitness(a) {
-          var L = lens();
-          var s;
-          if (a.end.key === "centre") s = "The Landing — the dark cowrie, where it settles — stops <strong>in the Middle</strong>, on the " + BANDS[a.end.band].name + " side. This can wrap up cleanly, right here: it ends where the centre is, and the next thing can start from that same steady place without dragging this along.";
-          else if (a.end.key === "outside") s = "The Landing — the dark cowrie, where it settles — ends up <strong>outside the circle</strong>. Things spill over the edge at the end — the situation resolves, if it resolves, by escaping or expanding before what's already here has been gathered in.";
-          else if (a.end.key === "circle") s = "The Landing — the dark cowrie, where it settles — rests <strong>along the Edge of the Circle</strong>, in " + BANDS[a.end.band].name + ". This settles by being held: a boundary kept, a commitment finished, a container put around it. It moves forward because of something you do, not just something you realise.";
-          else if (a.end.key === "depths") s = "The Landing — the dark cowrie, where it settles — comes to rest in <strong>The Depths</strong>, the crescent beneath Body and Mind: the lowest part of the Lower Nature, where a person is trapped under their own body and mind and compulsion, addiction, shame, and survival run the show. For a question about " + L.name.toLowerCase() + ", that means the outcome is currently being decided at that level, underneath intention and underneath argument. That is not a verdict on anyone's worth — it is the level where help has to reach.";
-          else {
-            var l = lobeByKey(a.end.key);
-            if (a.end.tip) s = "The Landing — the dark cowrie, where it settles — stops <strong>at the far edge of " + l.name + "</strong>, in " + BANDS[a.end.band].name + " — " + l.meaning + ", in its " + BANDS[a.end.band].short.toLowerCase() + " expression (" + STATE_EXPR[l.key][a.end.band] + "), has been pushed about as far as it goes for now. That's the stretch point of the whole cast.";
-            else s = "The Landing — the dark cowrie, where it settles — comes to rest inside <strong>" + l.name + "</strong>, in " + BANDS[a.end.band].name + " — not at its far edge, not a crisis: a direction. Where this settles is in the territory of " + l.meaning + ", running " + BANDS[a.end.band].short.toLowerCase() + ": " + STATE_EXPR[l.key][a.end.band] + ".";
-          }
-          return s + " " + endActFor(a.end.key);
-        }
-
-        function meaningSection(a) {
-          var L = lens();
-          var parts = [];
-          parts.push(a.touchesCentre ? L.centreHit : L.centreMiss);
-          if (a.dominantBand === "lower") parts.push("And weigh this: most of the cord runs in your Lower Nature. For a question about " + L.name.toLowerCase() + ", that means the honest weight of this situation sits in appetite, shadow, habit, and consequence — the purgatory side, where things are worked through rather than wished away. Nothing here is damned; plenty here is unfinished.");
-          else if (a.dominantBand === "higher") parts.push("And weigh this: most of the cord runs in your Higher Nature. For a question about " + L.name.toLowerCase() + ", the heaven side of you is carrying this — aspiration and conscience are not the problem here; the question is whether the earthly machinery will follow where they lead.");
-          else parts.push("And weigh this: most of the cord runs on the Earth line. For a question about " + L.name.toLowerCase() + ", this is mostly not a heaven-or-purgatory matter — it's groundedness and earthly desire: practical, embodied, and solvable at ground level.");
-          if (a.outsideFrac > 0.02) parts.push("Also, " + pct(a.outsideFrac) + " of the cord lies outside the circle: " + L.leak);
-          return parts.join(" ");
-        }
-
-        function honestySection(a) {
-          var L = lens();
-          var un = untouchedLobes(a);
-          if (a.end.key === "depths" || a.start.key === "depths" || a.depthsFrac >= 0.12) {
-            return "<strong>This cast reaches The Depths.</strong> Asked about " + L.name.toLowerCase() + ", part of this is being run from the lowest part of the lower nature — beneath Body and Mind, where compulsion, shame, addiction, and survival decide things before thought or intention get a vote. The honest move is to name that level plainly, without shame and without excuses, and to meet it at its own level: support, safety, and one survival-sized step, not another vow made from higher up.";
-          }
-          if (!a.touchesCentre && a.dominantBand === "lower") {
-            return "<strong>The centre is unvisited and the weight is low.</strong> Asked about " + L.name.toLowerCase() + ", the cast shows a pattern running mostly in the Lower Nature around a centre it never touches. The honest sentence is this: the part of you that could govern this hasn't been given the floor — appetite, habit, and consequence are chairing the meeting. Naming the steady centre, in one plain sentence, is not a nicety here; it's the missing governor.";
-          }
-          if (!a.touchesCentre) {
-            return "<strong>The middle was never touched.</strong> Everything else in this cast can be argued with — the centre can't. Until you can say in one plain sentence what doesn't change here, every other part of this reading stays provisional, and you'll feel that as a wobble you can't locate.";
-          }
-          if (a.outsideFrac > 0.15) {
-            return "<strong>The leak is bigger than the story.</strong> " + pct(a.outsideFrac) + " of this cord lies outside the circle. Whatever you decide about the rest, that spill is the part that needs honesty first — it's the cost nobody put in the budget.";
-          }
-          if (un.length && a.crossings >= 4) {
-            return "<strong>The tangle is guarding the empty chair.</strong> The cord is heavily caught, and underneath the catching, " + un[0].name + " never appears at all. Knots this size are often how a situation avoids the one state it most needs. Ask what would happen if " + un[0].name + " were allowed into this — the flinch that follows is the map.";
-          }
-          if (un.length) {
-            return "<strong>It's the empty chair.</strong> Everything else in this cast is workable — but " + un[0].name + " never appears, and the reading keeps routing around the gap. Naming that absence out loud is the honest move this cast is asking for.";
-          }
-          if (a.dominantBand === "lower") {
-            return "<strong>Most of this runs low, and that's the finding.</strong> The cord touches the centre and visits every state — the machinery is complete — but its weight sits in the Lower Nature. The honest move isn't shame; it's to stop describing this in higher-nature language and work it where it actually lives: appetite, habit, consequence, one worked-through strand at a time.";
-          }
-          if (a.outsideFrac > 0.02) {
-            return "<strong>A small leak, honestly named.</strong> This cast is mostly clean — but a little of it lies outside the circle, and small doesn't mean free; it means fixable, if you stop pretending it isn't there.";
-          }
-          return "<strong>There is no hidden tangle in this cast.</strong> The cord lies clean, touches the middle, visits every state, and stays inside the circle. The honest part, then, is simpler and harder: the situation is workable, which means the only thing left to be honest about is whether you're willing to do the next step it points to.";
         }
 
         function buildNext(a) {
@@ -1872,180 +2160,153 @@
             " · the Seeker: " + regionLabel(a.start) + " · the Landing: " + regionLabel(a.end) + ".";
         }
 
-
-        /* --- Consolidated reading helpers --- */
-        function firstSentence(s){ var i=s.indexOf(". "); return i===-1? s : s.slice(0,i+1); }
-        function essenceText(a){
-          var L=lens(); var dom=lobeByKey(a.dominantLobe);
-          var s1="The cast settles <strong>"+regionLabel(a.end)+"</strong>.";
-          var s2="";
-          if(dom){ s2=" Most of the cord runs through <strong>"+dom.name+"</strong> and leans <strong>"+BANDS[a.dominantBand].name+"</strong> — "+firstSentence(BANDS[a.dominantBand].gloss)+""; }
-          var s3= a.touchesCentre ? " It touches the Middle, so there is a steady core here to build from." : " It never touches the Middle, so the steady centre still needs to be named.";
-          if(a.outsideFrac>0.15) s3=" "+pct(a.outsideFrac)+" lies outside the circle, and it never touches the Middle — the leak and the unnamed centre are the story here.";
-          else if(a.outsideFrac>0.15 && a.touchesCentre) s3=" It touches the Middle, but "+pct(a.outsideFrac)+" spills outside the circle — hold the centre and close the leak.";
-          return s1+s2+s3;
+        function firstSentence(s) { var i = s.indexOf(". "); return i === -1 ? s : s.slice(0, i + 1); }
+        function seekerConcise(a) {
+          return "Landed <strong>" + regionLabel(a.start) + "</strong>. " + startGlossFor(a.start.key);
         }
-        function seekerConcise(a){
-          return "Landed <strong>"+regionLabel(a.start)+"</strong>. "+startGlossFor(a.start.key);
-        }
-        function pathConcise(a){
-          var dom=lobeByKey(a.dominantLobe); var s="";
-          if(dom) s+="Mostly <strong>"+dom.name+"</strong> ("+pct(a.lobeFrac[a.dominantLobe])+") — "+dom.meaning+". ";
-          s+="Overall: Higher "+pct(a.bandFrac.higher)+" · Earth "+pct(a.bandFrac.earth)+" · Lower "+pct(a.bandFrac.lower)+", leaning <strong>"+BANDS[a.dominantBand].name+"</strong>.";
-          if(a.depthsFrac>0) s+=" "+pct(a.depthsFrac)+" sinks into <strong>The Depths</strong>, beneath Body and Mind.";
+        function pathConcise(a) {
+          var dom = lobeByKey(a.dominantLobe); var s = "";
+          if (dom) s += "Mostly <strong>" + dom.name + "</strong> (" + pct(a.lobeFrac[a.dominantLobe]) + ") — " + dom.meaning + ". ";
+          s += "Overall: Higher " + pct(a.bandFrac.higher) + " · Earth " + pct(a.bandFrac.earth) + " · Lower " + pct(a.bandFrac.lower) + ", leaning <strong>" + BANDS[a.dominantBand].name + "</strong>.";
+          if (a.depthsFrac > 0) s += " " + pct(a.depthsFrac) + " sinks into <strong>The Depths</strong>, beneath Body and Mind.";
           return s;
         }
-        function crossingConcise(a){
-          var L=lens();
-          if(a.crossings===0) return "It <strong>never crosses itself</strong> — nothing is caught. "+firstSentence(L.crossLow);
-          return "It crosses <strong>"+a.crossings+(a.crossings===1?" time":" times")+"</strong>"+(a.crossingZones.length?", caught in <strong>"+a.crossingZones.join(", ")+"</strong>":"")+". "+firstSentence(a.crossings>=4?L.crossHigh:L.crossLow);
+        function crossingConcise(a) {
+          var L = lens();
+          if (a.crossings === 0) return "It <strong>never crosses itself</strong> — nothing is caught. " + firstSentence(L.crossLow);
+          return "It crosses <strong>" + a.crossings + (a.crossings === 1 ? " time" : " times") + "</strong>" + (a.crossingZones.length ? ", caught in <strong>" + a.crossingZones.join(", ") + "</strong>" : "") + ". " + firstSentence(a.crossings >= 4 ? L.crossHigh : L.crossLow);
         }
-        function landingConcise(a){
-          if(a.end.key==="centre") return "It settles <strong>in the Middle</strong> — this can close cleanly, from a steady place.";
-          if(a.end.key==="outside") return "It settles <strong>outside the circle</strong> — it resolves by spilling over the edge, before what's here is gathered in.";
-          if(a.end.key==="circle") return "It settles <strong>on the Edge of the Circle</strong>, in "+BANDS[a.end.band].name+" — it settles by being held: a boundary kept, a container put around it.";
-          if(a.end.key==="depths") return "It settles in <strong>The Depths</strong> — beneath Body and Mind, in the lowest part of the Lower Nature, where compulsion, shame, and survival are deciding this right now, underneath intention.";
-          var l=lobeByKey(a.end.key);
-          return "It settles in <strong>"+l.name+"</strong>, "+BANDS[a.end.band].name+" — "+STATE_EXPR[l.key][a.end.band]+".";
+        function landingConcise(a) {
+          if (a.end.key === "centre") return "It settles <strong>in the Middle</strong> — this can close cleanly, from a steady place.";
+          if (a.end.key === "outside") return "It settles <strong>outside the circle</strong> — it resolves by spilling over the edge, before what's here is gathered in.";
+          if (a.end.key === "circle") return "It settles <strong>on the Edge of the Circle</strong>, in " + BANDS[a.end.band].name + " — it settles by being held: a boundary kept, a container put around it.";
+          if (a.end.key === "depths") return "It settles in <strong>The Depths</strong> — beneath Body and Mind, in the lowest part of the Lower Nature, where compulsion, shame, and survival are deciding this right now, underneath intention.";
+          var l = lobeByKey(a.end.key);
+          return "It settles in <strong>" + l.name + "</strong>, " + BANDS[a.end.band].name + " — " + STATE_EXPR[l.key][a.end.band] + ".";
         }
-        function honestyConcise(a){
-          var un=untouchedLobes(a);
-          if(a.end.key==="depths"||a.start.key==="depths") return "This cast touches The Depths — the compulsive, shame-driven underside of this is not a side note; it's where this cast "+(a.end.key==="depths"?"settles":"starts")+". Name it plainly, without moralising, and meet it at that level: support and one survival-sized step.";
-          if(!a.touchesCentre) return "The centre was never touched — name, in one sentence, what doesn't change here.";
-          if(a.depthsFrac>=0.12) return pct(a.depthsFrac)+" of the cord runs through The Depths, beneath Body and Mind — part of this is driven by compulsion and survival, not by choice. That part needs honesty and help, not willpower speeches.";
-          if(a.outsideFrac>0.15) return pct(a.outsideFrac)+" of the cord lies outside the circle — that leak needs honesty first.";
-          if(un.length) return un[0].name+" never appears in this cast — that empty chair is the honest gap.";
-          if(a.crossings>=4) return "It's heavily caught ("+a.crossings+" crossings) — the tangle itself, not one point, is the issue.";
-          if(a.dominantBand==="lower") return "Most of this runs in Lower Nature — work it where it lives: appetite, habit, and consequence.";
+        function honestyConcise(a) {
+          var un = untouchedLobes(a);
+          if (a.end.key === "depths" || a.start.key === "depths") return "This cast touches The Depths — the compulsive, shame-driven underside of this is not a side note; it's where this cast " + (a.end.key === "depths" ? "settles" : "starts") + ". Name it plainly, without moralising, and meet it at that level: support and one survival-sized step.";
+          if (!a.touchesCentre) return "The centre was never touched — name, in one sentence, what doesn't change here.";
+          if (a.depthsFrac >= 0.12) return pct(a.depthsFrac) + " of the cord runs through The Depths, beneath Body and Mind — part of this is driven by compulsion and survival, not by choice. That part needs honesty and help, not willpower speeches.";
+          if (a.outsideFrac > 0.15) return pct(a.outsideFrac) + " of the cord lies outside the circle — that leak needs honesty first.";
+          if (un.length) return un[0].name + " never appears in this cast — that empty chair is the honest gap.";
+          if (a.crossings >= 4) return "It's heavily caught (" + a.crossings + " crossings) — the tangle itself, not one point, is the issue.";
+          if (a.dominantBand === "lower") return "Most of this runs in Lower Nature — work it where it lives: appetite, habit, and consequence.";
           return "This cast is clean and complete — the only question left is whether you'll do the next step.";
         }
-        /* --- The plain-language summary paragraph ---
-           The main reading is ONE paragraph, centred on the person's own
-           question, written for a reader with no spiritual vocabulary.
-           Every term from the cloth is translated inline the moment it
-           appears: Spirit = what feels meaningful and right; Mind = your
-           thoughts; Body = energy, health, and practical life; Higher
-           Nature = you at your best; Earth = ordinary everyday life;
-           Lower Nature = urges, habits, and consequences; The Depths =
-           the stuck part run by compulsion, shame, or survival. The
-           paragraph weaves the measured cast — start, dominant state,
-           higher/lower balance, crossings, centre, untouched areas,
-           Depths, outside spill, landing — into a direct answer, and
-           closes with the honest tension. The witnesses and the honesty
-           line move to the "Why the cast says this" annex. */
-        function plainGloss(key){
-          if(key==="spirit") return "what feels meaningful and right to you";
-          if(key==="body") return "your energy, health, and day-to-day practical life — time, money, effort";
+
+        function plainGloss(key) {
+          if (key === "spirit") return "what feels meaningful and right to you";
+          if (key === "body") return "your energy, health, and day-to-day practical life — time, money, effort";
           return "your thoughts and the story you keep telling yourself";
         }
-        function plainBandShort(band){
-          if(band==="higher") return "you at your best";
-          if(band==="earth") return "ordinary, everyday life";
+        function plainBandShort(band) {
+          if (band === "higher") return "you at your best";
+          if (band === "earth") return "ordinary, everyday life";
           return "urges, habits, and consequences";
         }
-        function plainBandLong(band){
-          if(band==="higher") return "most of it is running through you at your best — clear-headed, generous, acting on what you actually value";
-          if(band==="earth") return "most of it sits in ordinary everyday life — practical, grounded stuff, neither your best nor your worst";
+        function plainBandLong(band) {
+          if (band === "higher") return "most of it is running through you at your best — clear-headed, generous, acting on what you actually value";
+          if (band === "earth") return "most of it sits in ordinary everyday life — practical, grounded stuff, neither your best nor your worst";
           return "most of it is being driven by urges, habits, and their consequences — the part of you that acts first and pays later";
         }
-        function plainPlace(r){
-          if(r.key==="centre") return "in the middle of the cloth — the steady part of this situation that doesn't change";
-          if(r.key==="outside") return "outside the circle altogether — beyond what you can actually hold or control right now";
-          if(r.key==="circle") return "right on the edge of the circle — at the very limit of what you can hold";
-          if(r.key==="depths") return "down in the lowest part of the cloth — the stuck place underneath your body and your thoughts, where shame, compulsion, or just getting through the day is in charge";
+        function plainPlace(r) {
+          if (r.key === "centre") return "in the middle of the cloth — the steady part of this situation that doesn't change";
+          if (r.key === "outside") return "outside the circle altogether — beyond what you can actually hold or control right now";
+          if (r.key === "circle") return "right on the edge of the circle — at the very limit of what you can hold";
+          if (r.key === "depths") return "down in the lowest part of the cloth — the stuck place underneath your body and your thoughts, where shame, compulsion, or just getting through the day is in charge";
           return "in " + r.name + " — " + plainGloss(r.key) + " — on the side of " + plainBandShort(r.band);
         }
-        function plainPlaceShort(r){
-          if(r.key==="centre") return "in the middle";
-          if(r.key==="outside") return "outside the circle";
-          if(r.key==="circle") return "on the edge of the circle";
-          if(r.key==="depths") return "in that lowest, stuck stretch";
+        function plainPlaceShort(r) {
+          if (r.key === "centre") return "in the middle";
+          if (r.key === "outside") return "outside the circle";
+          if (r.key === "circle") return "on the edge of the circle";
+          if (r.key === "depths") return "in that lowest, stuck stretch";
           return "in " + r.name;
         }
-        function plainHonesty(a){
+        function plainHonesty(a) {
           var un = untouchedLobes(a);
-          if(a.end.key==="depths" || a.start.key==="depths" || a.depthsFrac>=0.12)
+          if (a.end.key === "depths" || a.start.key === "depths" || a.depthsFrac >= 0.12)
             return "part of this is being run by the stuck, shame-driven part of you, underneath thought and intention — and that part needs honesty and real support, not more willpower speeches";
-          if(!a.touchesCentre)
+          if (!a.touchesCentre)
             return "you still haven't pinned down the one thing about this that doesn't change, and until you do, every answer to this question will keep wobbling";
-          if(a.outsideFrac>0.15)
+          if (a.outsideFrac > 0.15)
             return "some of what you're spending on this — time, energy, feeling, money — is going to places that can't give anything back, and that's the cost nobody's counting";
-          if(un.length)
+          if (un.length)
             return "one whole side of this — " + un[0].name.toLowerCase() + ", " + plainGloss(un[0].key) + " — never shows up at all, and the situation keeps quietly routing around that gap";
-          if(a.crossings>=4)
+          if (a.crossings >= 4)
             return "the tangle itself is the problem here, not any single strand of it — pulling one thread just tightens the others";
-          if(a.dominantBand==="lower")
+          if (a.dominantBand === "lower")
             return "most of this is being driven by habit, appetite, and consequence rather than by your best judgement, and describing it in nicer language won't change that";
           return "there's no hidden problem in this cast — the only open question is whether you'll act on what it points to";
         }
-        function buildSummary(a, q){
+        function buildSummary(a, q) {
           var L = lens();
           var S = [];
-          if(q) S.push("You asked: \u201C" + escapeHtml(q) + "\u201D In plain terms, this is a question about " + L.focusShort + ".");
+          if (q) S.push("You asked: \u201C" + escapeHtml(q) + "\u201D In plain terms, this is a question about " + L.focusShort + ".");
           else S.push("You didn't ask a specific question, so take this as a plain snapshot of your situation right now — " + L.focusShort + ".");
           S.push("The cord starts " + plainPlace(a.start) + ", so that's where you're coming into this from.");
           var dom = lobeByKey(a.dominantLobe);
-          if(dom) S.push("Most of the cord runs through " + dom.name + " — " + plainGloss(dom.key) + " — and " + plainBandLong(a.dominantBand) + "; that's where the real weight of this situation sits.");
-          if(a.crossings===0) S.push("The cord never crosses itself, which means nothing here is tangled against itself — what you see is basically what it is, and there's no hidden knot to untie.");
-          else if(a.crossings>=4) S.push("The cord crosses itself " + a.crossings + " times, so a lot of this is tangled: several things are pulling against each other at once, and that tangle is a big part of why this feels so hard to move.");
-          else S.push("The cord crosses itself " + a.crossings + (a.crossings===1 ? " time" : " times") + ", so there is some friction — places where this loops back and snags on itself — but it's a snag, not a knot.");
+          if (dom) S.push("Most of the cord runs through " + dom.name + " — " + plainGloss(dom.key) + " — and " + plainBandLong(a.dominantBand) + "; that's where the real weight of this situation sits.");
+          if (a.crossings === 0) S.push("The cord never crosses itself, which means nothing here is tangled against itself — what you see is basically what it is, and there's no hidden knot to untie.");
+          else if (a.crossings >= 4) S.push("The cord crosses itself " + a.crossings + " times, so a lot of this is tangled: several things are pulling against each other at once, and that tangle is a big part of why this feels so hard to move.");
+          else S.push("The cord crosses itself " + a.crossings + (a.crossings === 1 ? " time" : " times") + ", so there is some friction — places where this loops back and snags on itself — but it's a snag, not a knot.");
           var mid = [];
           mid.push(a.touchesCentre
             ? "it does pass through the middle, so there is a steady, unchanging core to this that you can stand on"
             : "it never reaches the middle — the one steady fact of this situation still hasn't been pinned down");
           var un = untouchedLobes(a);
-          if(un.length) mid.push(un.map(function(l){ return l.name + " (" + plainGloss(l.key) + ")"; }).join(" and ") + " never show up in the cast at all");
-          if(a.depthsFrac>0) mid.push("part of it sinks into the lowest, most stuck stretch of the cloth — where compulsion, shame, or survival mode, underneath thinking and intention, is doing the driving");
-          if(a.outsideFrac>0.15) mid.push(pct(a.outsideFrac) + " of it lies outside the circle entirely, spent on things that can't give anything back");
+          if (un.length) mid.push(un.map(function (l) { return l.name + " (" + plainGloss(l.key) + ")"; }).join(" and ") + " never show up in the cast at all");
+          if (a.depthsFrac > 0) mid.push("part of it sinks into the lowest, most stuck stretch of the cloth — where compulsion, shame, or survival mode, underneath thinking and intention, is doing the driving");
+          if (a.outsideFrac > 0.15) mid.push(pct(a.outsideFrac) + " of it lies outside the circle entirely, spent on things that can't give anything back");
           S.push("Along the way, " + mid.join("; ") + ".");
           var impl;
-          if(a.end.key==="centre") impl = "this can settle cleanly, from that steady middle, without dragging the whole tangle with it";
-          else if(a.end.key==="outside") impl = "as things stand, this ends by spilling past your limits rather than settling inside them";
-          else if(a.end.key==="circle") impl = "this settles by being held — a boundary actually kept, or a commitment actually finished";
-          else if(a.end.key==="depths") impl = "right now the outcome is being decided at that lowest level, underneath intention — not by what anyone means to do";
+          if (a.end.key === "centre") impl = "this can settle cleanly, from that steady middle, without dragging the whole tangle with it";
+          else if (a.end.key === "outside") impl = "as things stand, this ends by spilling past your limits rather than settling inside them";
+          else if (a.end.key === "circle") impl = "this settles by being held — a boundary actually kept, or a commitment actually finished";
+          else if (a.end.key === "depths") impl = "right now the outcome is being decided at that lowest level, underneath intention — not by what anyone means to do";
           else impl = "so the outcome will be decided mostly by " + plainGloss(a.end.key) + ", on the side of " + plainBandShort(a.end.band);
           S.push("In the end, the cord lands " + plainPlaceShort(a.end) + " — " + impl + "; and the honest catch is this: " + plainHonesty(a) + ".");
           return S.join(" ");
         }
-        function comparePlain(p, c){
+        function comparePlain(p, c) {
           var s = [];
-          if(p.end.key===c.end.key && p.end.band===c.end.band)
+          if (p.end.key === c.end.key && p.end.band === c.end.band)
             s.push("Compared with your first cast, the ending didn't move — both casts land in the same place, which makes the first answer more trustworthy, not less.");
-          else if(p.end.key===c.end.key)
+          else if (p.end.key === c.end.key)
             s.push("Compared with your first cast, the ending is in the same area but running at a different level — the destination is the same; the part of you handling it has changed.");
           else
             s.push("Compared with your first cast, the ending moved — from " + p.end.name + " to " + c.end.name + " — so the narrower question is pointing you somewhere different, and this second landing is the one to act on.");
-          if(!p.touchesCentre && c.touchesCentre)
+          if (!p.touchesCentre && c.touchesCentre)
             s.push("The first cast never found the steady middle of this; this one does — the narrower question got underneath the noise.");
-          else if(p.touchesCentre && !c.touchesCentre)
+          else if (p.touchesCentre && !c.touchesCentre)
             s.push("The first cast found the steady middle and this one lost sight of it, so hold on to the first cast's steadiness while you use this one's detail.");
-          else if(!p.touchesCentre && !c.touchesCentre)
+          else if (!p.touchesCentre && !c.touchesCentre)
             s.push("Neither cast reaches the steady middle — asked two different ways, that gap is still there, and it is probably the real finding.");
           var dc = c.crossings - p.crossings;
-          if(dc<=-2) s.push("It is also less tangled than the first cast (" + p.crossings + " crossings, now " + c.crossings + ") — some of the original confusion was the size of the question, not the situation.");
-          else if(dc>=2) s.push("It is also more tangled than the first cast (" + p.crossings + " crossings, now " + c.crossings + ") — the narrower question found the knot rather than a shortcut around it.");
+          if (dc <= -2) s.push("It is also less tangled than the first cast (" + p.crossings + " crossings, now " + c.crossings + ") — some of the original confusion was the size of the question, not the situation.");
+          else if (dc >= 2) s.push("It is also more tangled than the first cast (" + p.crossings + " crossings, now " + c.crossings + ") — the narrower question found the knot rather than a shortcut around it.");
           return s.join(" ");
         }
-        function whyAnnexHtml(a, extra){
-          return '<details class="cast-details"><summary>Why the cast says this</summary><div style="margin-top:.7rem">'
+        function whyAnnexHtml(a, extra) {
+          return '<details class="cast-details"><summary>Why the cast says this</summary><div style="margin-top:.75rem">'
             + witnessesConciseHtml(a)
             + '<div class="honesty-line"><strong>The part that needs honesty</strong>' + honestyConcise(a) + "</div>"
             + (extra || "")
             + "</div></details>";
         }
-        function witnessesConciseHtml(a){
-          var h="";
-          h+='<div class="wit-compact"><h3><span>I · </span>The Seeker</h3><p>'+seekerConcise(a)+'</p></div>';
-          h+='<div class="wit-compact"><h3><span>II · </span>The Path</h3><p>'+pathConcise(a)+'</p></div>';
-          h+='<div class="wit-compact"><h3><span>III · </span>The Crossing</h3><p>'+crossingConcise(a)+'</p></div>';
-          h+='<div class="wit-compact"><h3><span>IV · </span>The Landing</h3><p>'+landingConcise(a)+'</p></div>';
+        function witnessesConciseHtml(a) {
+          var h = "";
+          h += '<div class="wit-compact"><h3><span>I · </span>The Seeker</h3><p>' + seekerConcise(a) + '</p></div>';
+          h += '<div class="wit-compact"><h3><span>II · </span>The Path</h3><p>' + pathConcise(a) + '</p></div>';
+          h += '<div class="wit-compact"><h3><span>III · </span>The Crossing</h3><p>' + crossingConcise(a) + '</p></div>';
+          h += '<div class="wit-compact"><h3><span>IV · </span>The Landing</h3><p>' + landingConcise(a) + '</p></div>';
           return h;
         }
-        function castDetailsHtml(a, extra){
-          return '<details class="cast-details"><summary>Cast details</summary><div style="margin-top:.7rem">'+factsList(a)+'<p class="stats">'+statsLine(a)+'</p>'+(extra||"")+'</div></details>';
+        function castDetailsHtml(a, extra) {
+          return '<details class="cast-details"><summary>Cast details</summary><div style="margin-top:.75rem">' + factsList(a) + '<p class="stats">' + statsLine(a) + '</p>' + (extra || "") + '</div></details>';
         }
-
-        function witnessesHtml(a){ return witnessesConciseHtml(a); }
 
         function renderReading() {
           var a = analysis; var q = castQuestion; var L = lens();
@@ -2062,7 +2323,10 @@
             html += castDetailsHtml(a, "");
             journalCtx = { q: q, areaName: L.name, followQ: "", verdict: "", next: buildNext(a), a: a };
           }
-          html += '<div class="controls"><button type="button" class="primary" id="saveBtn">Save this reading</button></div>';
+          html += '<div class="controls">' +
+            '<button type="button" class="primary" id="saveBtn">Save this reading</button>' +
+            '<button type="button" id="downloadCardBtn">Download Keepsake PNG</button>' +
+          '</div>';
           if (!isFollowUp) {
             html += '<div class="followup" id="followBox"><h3>Ask a follow-up</h3>';
             html += "<p>One narrower question, one more cast — read against this reading, in the same territory.</p>";
@@ -2075,6 +2339,7 @@
           readingEmpty.style.display = "none";
           readingOut.innerHTML = html;
           document.getElementById("saveBtn").addEventListener("click", saveToJournal);
+          document.getElementById("downloadCardBtn").addEventListener("click", downloadKeepsakeCard);
           var fb = document.getElementById("followBtn");
           if (fb) fb.addEventListener("click", armFollowUp);
         }
@@ -2093,9 +2358,6 @@
           followUpQuestion = fq;
           followUpArmed = true;
           savedCurrent = false;
-          /* The one deliberate exception to the seal: arming the follow-up
-             re-engages the cord for this single clarifying cast. It seals
-             again the moment that cast lands. */
           setSealed(false);
           castBtn.disabled = false;
           state = "idle";
@@ -2116,8 +2378,8 @@
           html += '<p class="essence">' + buildSummary(a, q) + " " + comparePlain(p, a) + "</p>";
           html += '<div class="next-cycle"><h3>Your one next step</h3><p>' + buildNext(a) + "</p></div>";
           var whyExtra = "";
-          if(cmp.same.length) whyExtra += "<p><strong>Stayed the same:</strong></p>" + cmp.same.map(function(s){return "<p>"+s+"</p>";}).join("");
-          if(cmp.changed.length) whyExtra += "<p><strong>Changed:</strong></p>" + cmp.changed.map(function(s){return "<p>"+s+"</p>";}).join("");
+          if (cmp.same.length) whyExtra += "<p><strong>Stayed the same:</strong></p>" + cmp.same.map(function (s) { return "<p>" + s + "</p>"; }).join("");
+          if (cmp.changed.length) whyExtra += "<p><strong>Changed:</strong></p>" + cmp.changed.map(function (s) { return "<p>" + s + "</p>"; }).join("");
           whyExtra += '<div class="honesty"><p>' + cmp.verdict + "</p></div>";
           html += whyAnnexHtml(a, whyExtra);
           var extra = "<p><strong>First cast</strong></p>" + factsList(p) + '<p class="stats">' + statsLine(p) + "</p>";
@@ -2225,97 +2487,295 @@
             followHtml +
             "<p><strong>Your one next step:</strong> " + journalCtx.next + "</p>";
           journalList.insertBefore(li, journalList.firstChild);
-          setStatus("Saved.", false);
+          setStatus("Saved to this session.", false);
         }
 
-        function drawCloth() {
-          var styles = getComputedStyle(document.documentElement);
-          var ring = styles.getPropertyValue("--cloth-ring").trim() || "#c9bfa8";
-          ctx.clearRect(0, 0, W, H);
-          ctx.beginPath();
-          ctx.arc(CX, CY, R + 26, 0, Math.PI * 2);
-          ctx.fillStyle = "#241d16";
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(CX, CY, R, 0, Math.PI * 2);
-          ctx.fillStyle = "#1b1712";
-          ctx.fill();
+        /* ---------- Download High-Res Obsidian & Gold Keepsake PNG ---------- */
+        function downloadKeepsakeCard() {
+          if (!analysis || !journalCtx) return;
+          var kc = document.createElement("canvas");
+          kc.width = 1080;
+          kc.height = 1350;
+          var k = kc.getContext("2d");
 
-          /* The Earth band: a soft wash around the bisection line, clipped
-             to the circle, so the line itself reads as a place, not a cut. */
+          // Obsidian background
+          var bgGrad = k.createRadialGradient(540, 260, 40, 540, 675, 950);
+          bgGrad.addColorStop(0, "#1d1710");
+          bgGrad.addColorStop(0.65, "#0e0c09");
+          bgGrad.addColorStop(1, "#080705");
+          k.fillStyle = bgGrad;
+          k.fillRect(0, 0, 1080, 1350);
+
+          // Double gold border frame
+          k.strokeStyle = "#d4af6a";
+          k.lineWidth = 3;
+          k.strokeRect(42, 42, 996, 1266);
+          k.strokeStyle = "rgba(212, 175, 106, 0.38)";
+          k.lineWidth = 1.5;
+          k.strokeRect(56, 56, 968, 1238);
+
+          // Header
+          k.fillStyle = "#d4af6a";
+          k.font = "600 22px Georgia, serif";
+          k.textAlign = "center";
+          k.fillText("LOR™ CASTER · LAW OF RETURN", 540, 118);
+
+          k.fillStyle = "#efe6d4";
+          k.font = "600 44px Georgia, serif";
+          k.fillText("THE RETURN CAST", 540, 174);
+
+          k.fillStyle = "#b6a88e";
+          k.font = "italic 24px Georgia, serif";
+          k.fillText(new Date().toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" }), 540, 214);
+
+          // Snapshot of current casting mat in the center
+          k.save();
+          k.beginPath();
+          k.arc(540, 490, 230, 0, Math.PI * 2);
+          k.clip();
+          k.drawImage(canvas, 310, 260, 460, 460);
+          k.restore();
+          k.beginPath();
+          k.arc(540, 490, 230, 0, Math.PI * 2);
+          k.strokeStyle = "#d4af6a";
+          k.lineWidth = 3;
+          k.stroke();
+
+          // Signature plaque
+          k.fillStyle = "rgba(212, 175, 106, 0.12)";
+          k.fillRect(90, 755, 900, 74);
+          k.strokeStyle = "rgba(212, 175, 106, 0.45)";
+          k.lineWidth = 1.5;
+          k.strokeRect(90, 755, 900, 74);
+          k.fillStyle = "#f0d290";
+          k.font = "600 23px Georgia, serif";
+          k.fillText(journalCtx.a.signature, 540, 800);
+
+          // Word wrap helper
+          function wrapText(text, x, y, maxW, lineH, maxLines) {
+            var words = text.replace(/<[^>]+>/g, "").split(/\s+/);
+            var line = "", count = 0;
+            for (var n = 0; n < words.length; n++) {
+              var test = line + words[n] + " ";
+              if (k.measureText(test).width > maxW && n > 0) {
+                k.fillText(line.trim(), x, y);
+                line = words[n] + " ";
+                y += lineH;
+                count++;
+                if (maxLines && count >= maxLines) return y;
+              } else {
+                line = test;
+              }
+            }
+            if (line.trim()) {
+              k.fillText(line.trim(), x, y);
+              y += lineH;
+            }
+            return y;
+          }
+
+          var curY = 885;
+          if (journalCtx.q) {
+            k.fillStyle = "#b6a88e";
+            k.font = "italic 25px Georgia, serif";
+            curY = wrapText("“" + journalCtx.q + "”", 540, curY, 860, 34, 2) + 18;
+          }
+
+          k.fillStyle = "#d4af6a";
+          k.font = "700 20px Georgia, serif";
+          k.fillText("YOUR ONE NEXT STEP", 540, curY);
+          curY += 38;
+
+          k.fillStyle = "#efe6d4";
+          k.font = "25px Georgia, serif";
+          wrapText(journalCtx.next, 540, curY, 860, 36, 7);
+
+          // Footer
+          k.fillStyle = "#867963";
+          k.font = "20px Georgia, serif";
+          k.fillText("lorcaster.onrender.com", 540, 1265);
+
+          var link = document.createElement("a");
+          link.download = "return-cast-" + todayKey() + ".png";
+          link.href = kc.toDataURL("image/png");
+          link.click();
+        }
+
+        /* ---------- Procedural Cloth Grain Texture (Cached Offscreen) ---------- */
+        var clothPattern = null;
+        function getClothPattern() {
+          if (clothPattern) return clothPattern;
+          var pc = document.createElement("canvas");
+          pc.width = 96;
+          pc.height = 96;
+          var pctx = pc.getContext("2d");
+          pctx.fillStyle = "#110e0b";
+          pctx.fillRect(0, 0, 96, 96);
+          for (var y = 0; y < 96; y += 2) {
+            for (var x = 0; x < 96; x += 2) {
+              var n = (Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1;
+              var alpha = Math.abs(n) * 0.045;
+              pctx.fillStyle = "rgba(212, 175, 106, " + alpha.toFixed(3) + ")";
+              pctx.fillRect(x, y, 1.5, 1.5);
+            }
+          }
+          clothPattern = ctx.createPattern(pc, "repeat");
+          return clothPattern;
+        }
+
+        var drag = null;
+
+        function drawCloth() {
+          ctx.clearRect(0, 0, W, H);
+
+          // Outer mat surround with radial vignette
+          var outerGrad = ctx.createRadialGradient(CX, CY, R * 0.2, CX, CY, W * 0.55);
+          outerGrad.addColorStop(0, "#1c1610");
+          outerGrad.addColorStop(1, "#090705");
+          ctx.fillStyle = outerGrad;
+          ctx.fillRect(0, 0, W, H);
+
+          // Textured inner circle
           ctx.save();
           ctx.beginPath();
           ctx.arc(CX, CY, R, 0, Math.PI * 2);
-          ctx.clip();
-          ctx.fillStyle = "rgba(216,171,94,0.10)";
+          ctx.fillStyle = getClothPattern() || "#110e0b";
+          ctx.fill();
+
+          // Soft ambient inner vignette inside the casting circle
+          var innerVig = ctx.createRadialGradient(CX, CY, R * 0.35, CX, CY, R);
+          innerVig.addColorStop(0, "rgba(212, 175, 106, 0.04)");
+          innerVig.addColorStop(1, "rgba(0, 0, 0, 0.52)");
+          ctx.fillStyle = innerVig;
+          ctx.fillRect(CX - R, CY - R, R * 2, R * 2);
+
+          // Earth band wash
+          ctx.fillStyle = "rgba(212, 175, 106, 0.09)";
           ctx.fillRect(CX - R, CY - EARTH_HALF, R * 2, EARTH_HALF * 2);
           ctx.restore();
 
+          // Double gold outer ring
           ctx.lineWidth = 2.5;
-          ctx.strokeStyle = ring;
+          ctx.strokeStyle = "rgba(212, 175, 106, 0.85)";
           ctx.beginPath();
           ctx.arc(CX, CY, R, 0, Math.PI * 2);
           ctx.stroke();
 
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = "rgba(212, 175, 106, 0.28)";
+          ctx.beginPath();
+          ctx.arc(CX, CY, R + 7, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Three intersecting lobes: Spirit, Body, Mind
           var lobeDist = R * 0.40, lobeRad = R * 0.545;
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = "rgba(216,199,160,0.75)";
+          ctx.lineWidth = 1.75;
+          ctx.strokeStyle = "rgba(212, 175, 106, 0.55)";
           LOBES.forEach(function (l) {
             var lx = CX + Math.cos(l.angle) * lobeDist;
             var ly = CY + Math.sin(l.angle) * lobeDist;
             ctx.beginPath();
             ctx.arc(lx, ly, lobeRad, 0, Math.PI * 2);
             ctx.stroke();
+
             var tx = CX + Math.cos(l.angle) * (R * 0.80);
             var ty = CY + Math.sin(l.angle) * (R * 0.80);
-            ctx.fillStyle = "rgba(230,220,196,0.9)";
-            ctx.font = "600 17px 'Avenir Next','Segoe UI',sans-serif";
+            ctx.fillStyle = "rgba(239, 230, 212, 0.92)";
+            ctx.font = "600 16px 'Cinzel', Georgia, serif";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillText(l.short, tx, ty);
           });
 
-          /* The bisection: one gold line through the entire middle of the
-             cloth, crossing all three lobes. Above it, Higher Nature /
-             Heaven; below it, Lower Nature / Purgatory; on it, Earth. */
+          // Gold horizontal Earth bisection line
+          var lineGrad = ctx.createLinearGradient(CX - R, CY, CX + R, CY);
+          lineGrad.addColorStop(0, "rgba(212, 175, 106, 0.45)");
+          lineGrad.addColorStop(0.5, "rgba(240, 210, 144, 0.98)");
+          lineGrad.addColorStop(1, "rgba(212, 175, 106, 0.45)");
           ctx.beginPath();
           ctx.moveTo(CX - R, CY);
           ctx.lineTo(CX + R, CY);
-          ctx.strokeStyle = "rgba(216,171,94,0.95)";
+          ctx.strokeStyle = lineGrad;
           ctx.lineWidth = 2;
           ctx.stroke();
-          ctx.fillStyle = "rgba(216,171,94,0.95)";
-          ctx.beginPath(); ctx.arc(CX - R, CY, 3.5, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(CX + R, CY, 3.5, 0, Math.PI * 2); ctx.fill();
 
-          ctx.font = "600 13px 'Avenir Next','Segoe UI',sans-serif";
+          ctx.fillStyle = "#f0d290";
+          ctx.beginPath(); ctx.arc(CX - R, CY, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(CX + R, CY, 4, 0, Math.PI * 2); ctx.fill();
+
+          // Ceremonial labels
+          ctx.font = "600 12.5px 'Cinzel', Georgia, serif";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          /* Heaven and Purgatory sit OUTSIDE the outer circle now, balanced
-             above and below on the cloth's rim — the Spirit lobe keeps its
-             own name, uncluttered. */
-          ctx.fillStyle = "rgba(230,220,196,0.78)";
-          ctx.fillText("HIGHER NATURE · HEAVEN", CX, CY - R - 15);
-          ctx.fillText("LOWER NATURE · PURGATORY", CX, CY + R + 15);
-          /* The Depths: the crescent beneath Body and Mind, labelled in
-             the vacant space itself. */
-          ctx.font = "600 13px 'Avenir Next','Segoe UI',sans-serif";
-          ctx.fillStyle = "rgba(216,171,94,0.9)";
+          ctx.fillStyle = "rgba(212, 175, 106, 0.82)";
+          ctx.fillText("HIGHER NATURE · HEAVEN", CX, CY - R - 18);
+          ctx.fillText("LOWER NATURE · PURGATORY", CX, CY + R + 18);
+
+          ctx.font = "600 12.5px 'Cinzel', Georgia, serif";
+          ctx.fillStyle = "rgba(212, 175, 106, 0.88)";
           ctx.fillText("THE DEPTHS", CX, CY + R * 0.83);
-          ctx.font = "600 12px 'Avenir Next','Segoe UI',sans-serif";
-          ctx.fillStyle = "rgba(216,171,94,0.95)";
+
+          ctx.font = "600 11.5px 'Cinzel', Georgia, serif";
+          ctx.fillStyle = "rgba(240, 210, 144, 0.95)";
           ctx.textAlign = "left";
           ctx.fillText("EARTH", CX + R * 0.60, CY - EARTH_HALF - 11);
 
-          ctx.beginPath();
-          ctx.arc(CX, CY, 11, 0, Math.PI * 2);
-          ctx.fillStyle = "#7d4bb5";
-          ctx.fill();
+          // The Middle (Centre)
+          var midGrad = ctx.createRadialGradient(CX, CY, 2, CX, CY, CENTRE_R);
+          midGrad.addColorStop(0, "rgba(166, 120, 217, 0.35)");
+          midGrad.addColorStop(1, "rgba(166, 120, 217, 0.02)");
+          ctx.fillStyle = midGrad;
           ctx.beginPath();
           ctx.arc(CX, CY, CENTRE_R, 0, Math.PI * 2);
-          ctx.strokeStyle = "rgba(179,140,224,0.35)";
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(CX, CY, CENTRE_R, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(180, 140, 224, 0.48)";
           ctx.lineWidth = 1.5;
           ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(CX, CY, 10, 0, Math.PI * 2);
+          ctx.fillStyle = "#8a56c4";
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = "#f0d290";
+          ctx.stroke();
+
+          // Touchdown gold ripples
+          for (var ri = ripples.length - 1; ri >= 0; ri--) {
+            var rp = ripples[ri];
+            ctx.beginPath();
+            ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+            ctx.strokeStyle = rp.isLight
+              ? "rgba(240, 229, 203, " + rp.alpha.toFixed(2) + ")"
+              : "rgba(212, 175, 106, " + rp.alpha.toFixed(2) + ")";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            rp.r += 1.6;
+            rp.alpha *= 0.92;
+            if (rp.alpha < 0.03) ripples.splice(ri, 1);
+          }
+
+          // Tactile aiming vector while dragging the cord
+          if (drag && drag.path.length > 1) {
+            var last = drag.path[drag.path.length - 1];
+            var first = drag.path[Math.max(0, drag.path.length - 8)];
+            var dx = last.x - first.x, dy = last.y - first.y;
+            var dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist > 6) {
+              ctx.save();
+              ctx.beginPath();
+              ctx.moveTo(last.x, last.y);
+              ctx.lineTo(last.x + dx * 1.4, last.y + dy * 1.4);
+              ctx.strokeStyle = "rgba(240, 210, 144, 0.55)";
+              ctx.lineWidth = 2;
+              ctx.setLineDash([5, 6]);
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
         }
 
         function cordPath(upto) {
@@ -2331,38 +2791,55 @@
         }
 
         function drawCord() {
+          // Compute average airborne height (z) so shadow dynamically lifts during flight
+          var avgZ = 0;
+          for (var i = 0; i < N; i++) avgZ += (pts[i].z || 0);
+          avgZ /= N;
+          var lift = Math.min(26, avgZ * 0.85);
+
           ctx.save();
-          ctx.translate(3, 5);
+          ctx.translate(3 + lift * 0.65, 5 + lift * 0.95);
           cordPath();
-          ctx.strokeStyle = "rgba(0,0,0,0.45)";
-          ctx.lineWidth = 10; ctx.lineCap = "round"; ctx.lineJoin = "round";
+          ctx.strokeStyle = "rgba(0, 0, 0, " + Math.max(0.22, 0.52 - avgZ * 0.01).toFixed(2) + ")";
+          ctx.lineWidth = 10 + lift * 0.15;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
           ctx.stroke();
           ctx.restore();
+
+          // Outer royal-plum braided sheath
           cordPath();
-          ctx.strokeStyle = "#4b2a73";
-          ctx.lineWidth = 9; ctx.lineCap = "round"; ctx.lineJoin = "round";
+          ctx.strokeStyle = "#5b328a";
+          ctx.lineWidth = 9.5;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
           ctx.stroke();
+
+          // Inner obsidian core
           cordPath();
-          ctx.strokeStyle = "#14100d";
-          ctx.lineWidth = 6;
+          ctx.strokeStyle = "#16110d";
+          ctx.lineWidth = 5.5;
           ctx.stroke();
+
+          // Metallic gold-silver thread weave
           cordPath();
-          ctx.strokeStyle = "rgba(215,217,222,0.55)";
+          ctx.strokeStyle = "rgba(232, 204, 146, 0.72)";
           ctx.lineWidth = 2;
-          ctx.setLineDash([5, 9]);
+          ctx.setLineDash([5, 8]);
           ctx.stroke();
           ctx.setLineDash([]);
+
           if (state === "tracing" || state === "read") {
             var upto = state === "read" ? N : 1 + traceT * (N - 1);
             cordPath(upto);
-            ctx.strokeStyle = "rgba(255,214,140,0.95)";
-            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = "rgba(245, 212, 138, 0.96)";
+            ctx.lineWidth = 3.8;
             ctx.stroke();
             if (state === "tracing") {
               var idx = Math.min(N - 1, Math.floor(upto));
               ctx.beginPath();
-              ctx.arc(pts[idx].x, pts[idx].y, 8, 0, Math.PI * 2);
-              ctx.fillStyle = "#ffd68c";
+              ctx.arc(pts[idx].x, pts[idx].y, 9, 0, Math.PI * 2);
+              ctx.fillStyle = "#f5d48a";
               ctx.fill();
             }
           }
@@ -2372,25 +2849,41 @@
 
         function drawCowrie(p, toward, light) {
           var ang = smoothedShellAngle(p, toward, light);
+          var zLift = Math.min(22, (p.z || 0) * 0.8);
+
+          // Shell contact / height shadow
+          ctx.save();
+          ctx.translate(p.x + 2.5 + zLift * 0.6, p.y + 4 + zLift * 0.9);
+          ctx.rotate(ang);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 15.5, 11, 0, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
+          ctx.fill();
+          ctx.restore();
+
           ctx.save();
           ctx.translate(p.x, p.y);
           ctx.rotate(ang);
           ctx.beginPath();
-          ctx.ellipse(0, 0, 15, 10.5, 0, 0, Math.PI * 2);
-          ctx.fillStyle = light ? "#f0e5cb" : "#1a110a";
+          ctx.ellipse(0, 0, 15.5, 10.8, 0, 0, Math.PI * 2);
+          ctx.fillStyle = light ? "#f3e8cf" : "#1a120b";
           ctx.fill();
-          ctx.lineWidth = 1.8;
-          ctx.strokeStyle = light ? "#a68f5f" : "#c9bfa8";
+          ctx.lineWidth = 1.9;
+          ctx.strokeStyle = light ? "#b59a63" : "#d4af6a";
           ctx.stroke();
+
+          // Specular dome sheen
           ctx.beginPath();
-          ctx.ellipse(-2, -3.2, 9, 4.4, -0.25, 0, Math.PI * 2);
-          ctx.fillStyle = light ? "rgba(255,255,255,0.55)" : "rgba(230,210,170,0.16)";
+          ctx.ellipse(-2, -3.2, 9.2, 4.4, -0.25, 0, Math.PI * 2);
+          ctx.fillStyle = light ? "rgba(255, 255, 255, 0.6)" : "rgba(235, 212, 165, 0.2)";
           ctx.fill();
+
+          // Serrated cowrie aperture
           ctx.beginPath();
           ctx.moveTo(-11, 0);
           ctx.lineTo(11, 0);
           ctx.lineWidth = 2.4;
-          ctx.strokeStyle = light ? "#5d4a26" : "#e6d9b8";
+          ctx.strokeStyle = light ? "#5d4a26" : "#ebd9b2";
           ctx.stroke();
           ctx.lineWidth = 1.1;
           for (var t = -9; t <= 9; t += 3) {
@@ -2405,23 +2898,21 @@
         function frame() {
           if (state === "flying") stepPhysics();
           if (state === "tracing") {
-            traceT += 0.006;
+            traceT += 0.0065;
             if (traceT >= 1) {
               traceT = 1;
               state = "read";
               var wasFollowUp = !!followUpArmed;
               renderReading();
               if (followUpArmed) followUpArmed = false;
-              /* Sealed: the reading is the end of this cast. */
               setSealed(true);
               castBtn.disabled = true;
+              playChime(528, 1.8, 0.07);
               if (wasFollowUp) {
                 markFollowUpComplete();
               } else {
-                // Only mark daily complete if this wasn't already a restored reading
                 if (!dailyRecord || dailyRecord.phase !== "done") markFirstComplete();
                 setStatus("Reading sealed — that\u2019s today\u2019s cast. Your follow-up below is included today.", false);
-                // After first completion, Start over must not bypass the daily limit
                 resetBtn.disabled = true;
               }
             }
@@ -2431,7 +2922,6 @@
           requestAnimationFrame(frame);
         }
 
-        var drag = null;
         function canvasPos(ev) {
           var rect = canvas.getBoundingClientRect();
           return {
@@ -2442,6 +2932,7 @@
         canvas.addEventListener("pointerdown", function (ev) {
           if (sealed) return;
           if (state === "flying" || state === "tracing" || state === "settled" || state === "read") return;
+          ensureAudio();
           var p = canvasPos(ev);
           drag = { path: [{ x: p.x, y: p.y, t: performance.now() }], lastX: p.x, lastY: p.y };
           coilAt(p.x, p.y);
@@ -2451,19 +2942,15 @@
         canvas.addEventListener("pointermove", function (ev) {
           if (!drag) return;
           var p = canvasPos(ev);
+          var sp = Math.hypot(p.x - drag.lastX, p.y - drag.lastY);
+          if (sp > 3) playDragBrush(sp);
           drag.path.push({ x: p.x, y: p.y, t: performance.now() });
           if (drag.path.length > 40) drag.path.shift();
           drag.lastX = p.x; drag.lastY = p.y;
           coilAt(p.x, p.y);
         });
-        canvas.addEventListener("pointerup", function (ev) {
+        canvas.addEventListener("pointerup", function () {
           if (!drag) return;
-          /* The flick is measured from the actual drag path: the release
-             point, and the direction and speed of the hand over roughly
-             the last tenth of a second. That measured motion — nothing
-             invented — becomes the cord's velocity. A slow drag therefore
-             just drops the cord near the hand; a hard flick carries it
-             farther and stretches it out; direction visibly matters. */
           var path = drag.path;
           var ox = drag.lastX, oy = drag.lastY;
           drag = null;
@@ -2478,7 +2965,6 @@
             var dt = Math.max(1, last.t - ref.t);
             vx = (last.x - ref.x) / dt * 12;
             vy = (last.y - ref.y) / dt * 12;
-            /* Curl from the hand's own turning during the flick. */
             if (path.length > 2) {
               var a1 = Math.atan2(path[path.length - 2].y - ref.y, path[path.length - 2].x - ref.x);
               var a2 = Math.atan2(last.y - path[path.length - 2].y, last.x - path[path.length - 2].x);
@@ -2500,17 +2986,9 @@
           if (sealed) return;
           if (dailyBlocksNewCast()) return;
           if (state === "flying" || state === "tracing" || state === "settled" || state === "read") return;
+          ensureAudio();
           readingOut.innerHTML = "";
           readingEmpty.style.display = "";
-          /* Every button toss is its own throw, but a mat-centred one:
-             the release point stays in the inner cloth and the throw is
-             aimed roughly toward the middle (within about ±66° of the
-             direction to centre, so it still lands all over the cloth),
-             at modest power — gentler about a third of the time. About
-             one toss in five is a bolder cast from nearer the rim,
-             thrown outward: those are the casts that can still put a
-             cowrie outside the circle. Fresh spin/curl every time, all
-             fed to the same physics. */
           var spin = (0.26 + Math.random() * 0.2) * (Math.random() < 0.5 ? -1 : 1);
           if (Math.random() < 0.20) {
             var bAng = Math.random() * Math.PI * 2;
@@ -2535,6 +3013,8 @@
 
         traceBtn.addEventListener("click", function () {
           if (state !== "settled") return;
+          ensureAudio();
+          playChime(396, 1.5, 0.055);
           state = "tracing";
           traceT = 0;
           traceBtn.disabled = true;
@@ -2543,9 +3023,6 @@
 
         resetBtn.addEventListener("click", function () {
           if (state === "flying" || state === "tracing") return;
-          /* Daily gate: Start over may only reset an uncompleted attempt.
-             Once today's cast (or follow-up) reading has been shown, it
-             cannot be used to bypass the once-a-day limit. */
           if (dailyRecord && (dailyRecord.phase === "first" || dailyRecord.phase === "done")) {
             setStatus(dailyRecord.phase === "done" ? "Today\u2019s cast is complete — come back tomorrow for a new cast." : "Today\u2019s cast is complete — Start over doesn\u2019t start a new cast today. Your follow-up below is still part of today\u2019s cast.", false);
             resetBtn.disabled = true;
@@ -2553,7 +3030,6 @@
             if (dailyRecord.phase === "done") showTomorrowPanel();
             return;
           }
-          /* Start over is the one deliberate way to re-engage the cord for an uncompleted attempt. */
           setSealed(false);
           castBtn.disabled = false;
           state = "idle";
@@ -2571,7 +3047,6 @@
         });
 
         coilAt(CX, CY);
-        /* ---------- Restore today's completed cast on reload ---------- */
         (function restoreDaily() {
           if (!dailyRecord) return;
           try {
@@ -2584,20 +3059,17 @@
               state = "read";
               setSealed(true);
               renderReading();
-              // renderReading creates a fresh follow-up form — that's intended: follow-up is still included today
               castBtn.disabled = true;
               traceBtn.disabled = true;
               resetBtn.disabled = true;
               questionInput.disabled = true;
               setStatus("Welcome back — today\u2019s cast is already complete. Your follow-up below is still included today.", false);
               applyDailyGateUI();
-              // applyDailyGateUI disables castBtn etc; follow-up arming will re-enable the one follow-up toss
             } else if (dailyRecord.phase === "done") {
               var finalAnalysis = dailyRecord.followAnalysis || dailyRecord.analysis;
               var finalPts = dailyRecord.followPts || dailyRecord.pts;
               var finalQ = dailyRecord.followQuestion || dailyRecord.question || "";
               if (finalAnalysis) {
-                // If we have a first cast, set up prevCast so renderFollowUp can show comparison context when possible
                 if (dailyRecord.followAnalysis && dailyRecord.analysis) {
                   prevCast = { analysis: dailyRecord.analysis, question: dailyRecord.question || "", areaKey: dailyRecord.areaKey || "general" };
                   castAreaKey = dailyRecord.areaKey || "general";
@@ -2628,7 +3100,6 @@
               showTomorrowPanel();
             }
           } catch (e) {
-            // If restore data is malformed, clear it so the user isn't locked out forever today
             try { localStorage.removeItem(DAILY_KEY); } catch (err) {}
             dailyRecord = null;
             state = "idle";
