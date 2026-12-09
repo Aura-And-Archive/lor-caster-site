@@ -10,6 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/inkjs@2/dist/ink-full.js"></script>
     <style>
       :root {
         --font-display: "Cinzel", "Iowan Old Style", Palatino, Georgia, serif;
@@ -404,6 +405,12 @@
       }
       .reading-card > * { position: relative; z-index: 1; }
 
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin-bottom: 0.55rem;
+      }
       .sign-pill {
         display: inline-block;
         font-family: var(--font-display);
@@ -415,7 +422,23 @@
         border: 1px solid var(--line-strong);
         border-radius: 999px;
         padding: 0.25rem 0.7rem;
-        margin-bottom: 0.55rem;
+      }
+      .posture-pill {
+        display: inline-block;
+        font-family: var(--font-display);
+        font-size: 0.72rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #e6d2ff;
+        background: var(--accent-soft);
+        border: 1px solid rgba(166, 120, 217, 0.55);
+        border-radius: 999px;
+        padding: 0.25rem 0.7rem;
+      }
+      .posture-pill.release {
+        color: #ffd4b8;
+        background: rgba(212, 118, 66, 0.16);
+        border-color: rgba(224, 134, 82, 0.65);
       }
 
       .reading-card h2 {
@@ -1423,6 +1446,217 @@
           return false;
         }
 
+        function classifyQuestionShape(q) {
+          var s = (q || "").trim().toLowerCase();
+          if (!s) return "open";
+          if (/\b(let go|release|stop forcing|drop|surrender|walk away|give up on)\b/.test(s)) {
+            return "release_test";
+          }
+          if (/^(is|are|was|were|will|would|should|could|can|do|does|did|am)\b/.test(s) || /\?$/.test(s)) {
+            return "yes_no";
+          }
+          return "situational";
+        }
+
+        /* ---------- Rule / State Table + inkjs Narrative Engine ---------- */
+        var POSTURE_RULES = [
+          {
+            id: "release_stop_forcing",
+            when: function (st) {
+              return (st.shape === "release_test" || st.shape === "yes_no") &&
+                (st.endKey === "depths" || st.endKey === "outside" || (st.endBand === "lower" && st.crossings >= 3));
+            },
+            badge: "Posture: No / Stop Forcing",
+            isRelease: true
+          },
+          {
+            id: "hold_boundary",
+            when: function (st) {
+              return st.endKey === "circle" || st.crossings >= 2;
+            },
+            badge: "Posture: Hold & Contain",
+            isRelease: false
+          },
+          {
+            id: "yes_clean_line",
+            when: function (st) {
+              return st.shape === "yes_no" || st.shape === "release_test";
+            },
+            badge: "Posture: Yes — Move Cleanly",
+            isRelease: false
+          },
+          {
+            id: "default_open",
+            when: function () { return true; },
+            badge: "Posture: Read the Current",
+            isRelease: false
+          }
+        ];
+
+        function buildCastState(a, questionText, isFollowUp, prevAnalysis) {
+          var shape = classifyQuestionShape(questionText);
+          var stateObj = {
+            shape: shape,
+            endKey: a.end.key,
+            endBand: a.end.band,
+            crossings: a.crossings,
+            outsideHeavy: a.outsideFrac > 0.15,
+            lowerHeavy: a.dominantBand === "lower" || a.end.key === "depths",
+            isFollowUp: !!isFollowUp,
+            shiftedLanding: !!(
+              isFollowUp &&
+              prevAnalysis &&
+              (prevAnalysis.end.key !== a.end.key || prevAnalysis.end.band !== a.end.band)
+            )
+          };
+          var matched = POSTURE_RULES.find(function (r) { return r.when(stateObj); }) || POSTURE_RULES[POSTURE_RULES.length - 1];
+          return {
+            shape: stateObj.shape,
+            endKey: stateObj.endKey,
+            endBand: stateObj.endBand,
+            crossings: stateObj.crossings,
+            outsideHeavy: stateObj.outsideHeavy,
+            lowerHeavy: stateObj.lowerHeavy,
+            isFollowUp: stateObj.isFollowUp,
+            shiftedLanding: stateObj.shiftedLanding,
+            ruleId: matched.id,
+            badge: matched.badge,
+            isRelease: matched.isRelease
+          };
+        }
+
+        var LOR_INK_SOURCE = [
+          'VAR rule_id = "default_open"',
+          'VAR end_key = "spirit"',
+          'VAR crossings = 0',
+          'VAR outside_heavy = false',
+          'VAR lower_heavy = false',
+          'VAR is_follow_up = false',
+          'VAR shifted_landing = false',
+          '',
+          '-> main',
+          '',
+          '=== main ===',
+          '{ rule_id == "release_stop_forcing":',
+          '  No — forcing this right now cuts against where the cord is settling. The weight on this question is already heavy enough without you pushing it uphill.',
+          '- else:',
+          '  { rule_id == "hold_boundary":',
+          '    Hold the line at the edge rather than forcing a big leap or a permanent split. This settles by containment, not pressure.',
+          '  - else:',
+          '    { rule_id == "yes_clean_line":',
+          '      Yes — the cord runs clear enough to move, provided your motive is clean and you are not acting out of urgency.',
+          '    - else:',
+          '      The cord points to where your real leverage is right now—not where you are arguing with yourself.',
+          '    }',
+          '  }',
+          '}',
+          '~ temp ret_line = ""',
+          '{ crossings == 0:',
+          '  ~ ret_line = "A clean line returns what you put into it straight; whatever you feed today is what grows."',
+          '- else:',
+          '  { crossings <= 3:',
+          '    ~ ret_line = "Crossings bend the return—timing or mixed signals are in the mix, so do not over-read one reaction."',
+          '  - else:',
+          '    ~ ret_line = "Heavy crossings mean pulling harder tightens the knot; untangle the real friction before you push."',
+          '  }',
+          '}',
+          '~ temp cost_line = ""',
+          '{ outside_heavy:',
+          '  ~ cost_line = "Staying stretched past the circle costs your quiet, bandwidth, and real leverage."',
+          '- else:',
+          '  { lower_heavy:',
+          '    ~ cost_line = "Staying in lower/compulsive tension costs self-trust and steady momentum."',
+          '  - else:',
+          '    ~ cost_line = "The main cost here is hesitation or half-hearted follow-through once you see the truth."',
+          '  }',
+          '}',
+          '~ temp fu_line = ""',
+          '{ is_follow_up:',
+          '  { shifted_landing:',
+          '    ~ fu_line = "Your narrower question shifted the landing—showing the real friction underneath the first ask."',
+          '  - else:',
+          '    ~ fu_line = "Your narrower question lands in the same place—the second cast backs the first."',
+          '  }',
+          '}',
+          'CALL:: {ret_line} || RETURN:: {ret_line} || COST:: {cost_line} || FU:: {fu_line}',
+          '-> DONE'
+        ].join("\n");
+
+        var inkStory = null;
+        try {
+          if (typeof window.inkjs !== "undefined" && window.inkjs && window.inkjs.Compiler) {
+            inkStory = new window.inkjs.Compiler(LOR_INK_SOURCE).Compile();
+          }
+        } catch (inkErr) {
+          inkStory = null;
+        }
+
+        function runInkReading(a, questionText, isFollowUp, prevAnalysis) {
+          var st = buildCastState(a, questionText, isFollowUp, prevAnalysis);
+          var fallbackRet = st.crossings === 0
+            ? "A clean line returns what you put into it straight; whatever you feed today is what grows."
+            : (st.crossings <= 3
+              ? "Crossings bend the return—timing or mixed signals are in the mix, so do not over-read one reaction."
+              : "Heavy crossings mean pulling harder tightens the knot; untangle the real friction before you push.");
+          var fallbackCost = st.outsideHeavy
+            ? "Staying stretched past the circle costs your quiet, bandwidth, and real leverage."
+            : (st.lowerHeavy
+              ? "Staying in lower/compulsive tension costs self-trust and steady momentum."
+              : "The main cost here is hesitation or half-hearted follow-through once you see the truth.");
+          var fallbackFu = st.isFollowUp
+            ? (st.shiftedLanding
+              ? "Your narrower question shifted the landing—showing the real friction underneath the first ask."
+              : "Your narrower question lands in the same place—the second cast backs the first.")
+            : "";
+
+          if (!inkStory) {
+            return {
+              posture: { label: st.badge, isRelease: st.isRelease },
+              callText: fallbackRet,
+              returnText: fallbackRet,
+              costText: fallbackCost,
+              nextStep: buildNext(a),
+              followUpNote: fallbackFu
+            };
+          }
+
+          try {
+            inkStory.ResetState();
+            inkStory.variablesState.$("rule_id", st.ruleId);
+            inkStory.variablesState.$("end_key", st.endKey);
+            inkStory.variablesState.$("crossings", st.crossings);
+            inkStory.variablesState.$("outside_heavy", st.outsideHeavy);
+            inkStory.variablesState.$("lower_heavy", st.lowerHeavy);
+            inkStory.variablesState.$("is_follow_up", st.isFollowUp);
+            inkStory.variablesState.$("shifted_landing", st.shiftedLanding);
+
+            var raw = inkStory.ContinueMaximally().trim();
+            var parts = raw.split("||").map(function (s) { return s.trim(); });
+            var callLead = (parts[0] || "").replace(/^CALL::\s*/, "") || fallbackRet;
+            var returnText = (parts[1] || "").replace(/^RETURN::\s*/, "") || fallbackRet;
+            var costText = (parts[2] || "").replace(/^COST::\s*/, "") || fallbackCost;
+            var followUpNote = (parts[3] || "").replace(/^FU::\s*/, "");
+
+            return {
+              posture: { label: st.badge, isRelease: st.isRelease },
+              callText: callLead,
+              returnText: returnText,
+              costText: costText,
+              nextStep: buildNext(a),
+              followUpNote: followUpNote
+            };
+          } catch (e) {
+            return {
+              posture: { label: st.badge, isRelease: st.isRelease },
+              callText: fallbackRet,
+              returnText: fallbackRet,
+              costText: fallbackCost,
+              nextStep: buildNext(a),
+              followUpNote: fallbackFu
+            };
+          }
+        }
+
         function detectArea(q) {
           if (!q || !q.trim() || isVagueQuery(q)) return LENSES.general;
           var s = " " + q.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/'s\b/g, "").replace(/s'\b/g, "s").replace(/[^a-z0-9' ]/g, " ") + " ";
@@ -1929,9 +2163,10 @@
           return base + " Keep it practical and grounded in a specific time or action.";
         }
 
-        /* ---------- Combinatoric Outcome Engine (1,000+ Sign Combinations) ---------- */
-        function buildOutcomeMatrix(a, q) {
+        /* ---------- Combinatoric Outcome Engine + inkjs Rule/State Layer ---------- */
+        function buildOutcomeMatrix(a, q, isFollowUp, prevA) {
           var L = lens();
+          var inkOut = runInkReading(a, q, isFollowUp, prevA);
           var startCode = nodeCode(a.start);
           var endCode = nodeCode(a.end);
           var domL = lobeByKey(a.dominantLobe) || LOBES[0];
@@ -1954,18 +2189,20 @@
           var verdict = "";
           if (vague && q) {
             verdict = "<strong>Unanchored prompt (“" + escapeHtml(q) + "”):</strong> Because your input is only a brief fragment, treat this as an open cloth snapshot rather than a specific answer. " +
-              "The cord moves from <strong>" + regionLabel(a.start) + "</strong> to <strong>" + regionLabel(a.end) + "</strong> with <strong>" + a.crossings + (a.crossings === 1 ? " crossing" : " crossings") + "</strong>.";
+              "The cord moves from <strong>" + regionLabel(a.start) + "</strong> to <strong>" + regionLabel(a.end) + "</strong> with <strong>" + a.crossings + (a.crossings === 1 ? " crossing" : " crossings") + "</strong>. " +
+              escapeHtml(inkOut.callText);
           } else if (a.end.key === "depths") {
-            verdict = "<strong>This settles in The Depths:</strong> Underneath intention or story, compulsion, shame, or survival pressure is steering the outcome right now — not surface planning.";
+            verdict = "<strong>This settles in The Depths:</strong> " + escapeHtml(inkOut.callText) + " Underneath intention or story, compulsion, shame, or survival pressure is steering the outcome right now — not surface planning.";
           } else if (a.end.key === "outside") {
-            verdict = "<strong>This spills past the rim:</strong> As things stand, energy or stakes are leaking outside what you can cleanly hold or govern.";
+            verdict = "<strong>This spills past the rim:</strong> " + escapeHtml(inkOut.callText) + " As things stand, energy or stakes are leaking outside what you can cleanly hold or govern.";
           } else if (a.end.key === "circle") {
-            verdict = "<strong>This resolves at the boundary:</strong> The outcome turns on holding a clean line or finishing one defined container rather than over-reaching.";
+            verdict = "<strong>This resolves at the boundary:</strong> " + escapeHtml(inkOut.callText) + " The outcome turns on holding a clean line or finishing one defined container rather than over-reaching.";
           } else if (a.end.key === "centre") {
-            verdict = "<strong>This returns to the Middle:</strong> A steady core is reachable here — clarity comes from what doesn't move rather than more noise.";
+            verdict = "<strong>This returns to the Middle:</strong> " + escapeHtml(inkOut.callText) + " A steady core is reachable here — clarity comes from what doesn't move rather than more noise.";
           } else {
             var endL = lobeByKey(a.end.key);
             verdict = "<strong>Outcome settles in " + endL.name + " (" + BANDS[a.end.band].short + "):</strong> " +
+              escapeHtml(inkOut.callText) + " " +
               (q ? "For “" + escapeHtml(q) + "”, " : "Right now, ") +
               "this is decided through " + STATE_EXPR[endL.key][a.end.band] + " (" + L.lever + ").";
           }
@@ -1977,14 +2214,14 @@
             "weighing heaviest in <strong>" + domL.name + " (" + domB.name + ")</strong>. " +
             (a.touchesCentre ? "It passes through the Middle." : "It bypasses the Middle.");
 
-          var knotBeat = "";
+          var knotBeat = escapeHtml(inkOut.returnText) + " ";
           if (a.crossings === 0) {
-            knotBeat = "<strong>Clean line (0 crossings):</strong> " + L.crossLow;
+            knotBeat += "<strong>Clean line (0 crossings):</strong> " + L.crossLow;
           } else if (a.crossings <= 3) {
-            knotBeat = "<strong>" + a.crossings + (a.crossings === 1 ? " snag" : " snags") + (a.crossingZones.length ? " in " + a.crossingZones.join(", ") : "") + ":</strong> " +
+            knotBeat += "<strong>" + a.crossings + (a.crossings === 1 ? " snag" : " snags") + (a.crossingZones.length ? " in " + a.crossingZones.join(", ") : "") + ":</strong> " +
               "Friction is localized rather than a total lock — watch where the cord loops back on itself.";
           } else {
-            knotBeat = "<strong>Knotted (" + a.crossings + " crossings" + (a.crossingZones.length ? " · " + a.crossingZones.join(", ") : "") + "):</strong> " +
+            knotBeat += "<strong>Knotted (" + a.crossings + " crossings" + (a.crossingZones.length ? " · " + a.crossingZones.join(", ") : "") + "):</strong> " +
               L.crossHigh;
           }
           if (un.length) {
@@ -1994,9 +2231,13 @@
             knotBeat += " <strong>Spill (" + pct(a.outsideFrac) + "):</strong> Part of the cord lies outside the circle.";
           }
 
-          var settleBeat = landingConcise(a);
+          var settleBeat = landingConcise(a) + " <strong>What it costs:</strong> " + escapeHtml(inkOut.costText);
+          if (inkOut.followUpNote) {
+            settleBeat += " <strong>Follow-up read:</strong> " + escapeHtml(inkOut.followUpNote);
+          }
 
           return {
+            posture: inkOut.posture,
             signTitle: signTitle,
             verdict: verdict,
             enterBeat: enterBeat,
@@ -2106,10 +2347,14 @@
           return '<details class="cast-details"><summary>Cast details</summary><div style="margin-top:.7rem">' + factsList(a) + '<p class="stats">' + statsLine(a) + "</p>" + (extra || "") + "</div></details>";
         }
 
-        function renderReadingBody(a, q, L, followCompareText) {
-          var m = buildOutcomeMatrix(a, q);
+        function renderReadingBody(a, q, L, followCompareText, isFollowUp, prevA) {
+          var m = buildOutcomeMatrix(a, q, isFollowUp, prevA);
+          var postureClass = m.posture && m.posture.isRelease ? "posture-pill release" : "posture-pill";
           var html = "";
+          html += '<div class="pill-row">';
+          html += '<span class="' + postureClass + '">' + escapeHtml(m.posture.label) + "</span>";
           html += '<span class="sign-pill">' + escapeHtml(m.signTitle) + "</span>";
+          html += "</div>";
           html += '<p class="path-line">' + escapeHtml(a.signature) + "</p>";
           html += '<div class="verdict-box">' + m.verdict + (followCompareText ? " " + escapeHtml(followCompareText) : "") + "</div>";
           html += '<div class="beats">';
@@ -2124,13 +2369,14 @@
 
         function renderReading() {
           var a = analysis; var q = castQuestion; var L = lens();
-          var isFollowUp = followUpArmed && prevCast;
+          var isFollowUp = !!(followUpArmed && prevCast);
+          var prevA = prevCast ? prevCast.analysis : null;
           var html = '<article class="reading-card">';
-          if (isFollowUp) { html += renderFollowUp(a, q, L); }
+          if (isFollowUp) { html += renderFollowUp(a, q, L, prevA); }
           else {
             html += "<h2>" + (q ? "Your reading" : "Where things stand") + "</h2>";
             if (q) html += '<p class="q-echo">“' + escapeHtml(q) + '” — ' + escapeHtml(L.name) + "</p>";
-            html += renderReadingBody(a, q, L, "");
+            html += renderReadingBody(a, q, L, "", false, null);
             html += whyAnnexHtml(a, "");
             html += castDetailsHtml(a, "");
             journalCtx = { q: q, areaName: L.name, followQ: "", verdict: "", next: buildNext(a), a: a };
@@ -2177,12 +2423,12 @@
           castBtn.focus();
         }
 
-        function renderFollowUp(a, q, L) {
+        function renderFollowUp(a, q, L, prevA) {
           var p = prevCast.analysis; var pq = prevCast.question; var cmp = compareCasts(p, a);
           var html = "";
           html += "<h2>The follow-up reading</h2>";
           html += '<p class="q-echo">' + (pq ? "“" + escapeHtml(pq) + "” → " : "") + "“" + escapeHtml(q) + "” — " + escapeHtml(L.name) + "</p>";
-          html += renderReadingBody(a, q, L, comparePlain(p, a));
+          html += renderReadingBody(a, q, L, comparePlain(p, a), true, prevA || p);
           var whyExtra = "";
           if (cmp.same.length) whyExtra += "<p><strong>Stayed the same:</strong></p>" + cmp.same.map(function (s) { return "<p>" + s + "</p>"; }).join("");
           if (cmp.changed.length) whyExtra += "<p><strong>Changed:</strong></p>" + cmp.changed.map(function (s) { return "<p>" + s + "</p>"; }).join("");
