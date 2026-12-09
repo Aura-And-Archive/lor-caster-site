@@ -404,47 +404,91 @@
       }
       .reading-card > * { position: relative; z-index: 1; }
 
+      .sign-pill {
+        display: inline-block;
+        font-family: var(--font-display);
+        font-size: 0.72rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--gold-bright);
+        background: var(--gold-soft);
+        border: 1px solid var(--line-strong);
+        border-radius: 999px;
+        padding: 0.25rem 0.7rem;
+        margin-bottom: 0.55rem;
+      }
+
       .reading-card h2 {
         margin: 0 0 0.25rem;
-        font-size: 1.42rem;
+        font-size: 1.38rem;
         color: var(--gold-bright);
       }
       .reading-card .q-echo {
         color: var(--ink-soft);
         font-family: var(--font-serif);
         font-style: italic;
-        margin: 0 0 1rem;
+        margin: 0 0 0.85rem;
         font-size: 1.15rem;
       }
 
       .path-line {
         font-family: var(--font-display);
-        font-size: 0.86rem;
-        letter-spacing: 0.05em;
+        font-size: 0.8rem;
+        letter-spacing: 0.04em;
         color: var(--gold);
-        background: var(--gold-soft);
-        border: 1px solid var(--line-strong);
+        background: rgba(0, 0, 0, 0.25);
+        border: 1px solid var(--line);
         border-radius: 10px;
-        padding: 0.72rem 0.95rem;
-        margin: 0 0 1.05rem;
+        padding: 0.62rem 0.85rem;
+        margin: 0 0 1rem;
+        line-height: 1.45;
       }
 
-      .essence {
-        font-size: 1.03rem;
-        line-height: 1.68;
+      .verdict-box {
+        font-size: 1.04rem;
+        line-height: 1.55;
+        background: var(--panel-2);
+        border: 1px solid var(--line-strong);
+        border-radius: 12px;
+        padding: 0.95rem 1.05rem;
+        margin: 0 0 0.95rem;
+        color: var(--ink);
+      }
+      .verdict-box strong { color: var(--gold-bright); }
+
+      .beats {
+        display: grid;
+        gap: 0.65rem;
+        margin: 0 0 1rem;
+      }
+      .beat {
         background: var(--panel-2);
         border: 1px solid var(--line);
-        border-radius: 12px;
-        padding: 1.1rem 1.15rem;
-        margin: 0 0 1.1rem;
+        border-radius: 10px;
+        padding: 0.72rem 0.9rem;
       }
+      .beat-kicker {
+        font-family: var(--font-display);
+        font-size: 0.7rem;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin: 0 0 0.2rem;
+      }
+      .beat p {
+        margin: 0;
+        font-size: 0.94rem;
+        color: var(--ink-soft);
+        line-height: 1.5;
+      }
+      .beat p strong { color: var(--ink); }
 
       .next-cycle {
         border-left: 3px solid var(--gold);
         background: linear-gradient(90deg, var(--gold-soft) 0%, var(--panel-2) 100%);
         border-radius: 0 12px 12px 0;
         padding: 0.95rem 1.05rem;
-        margin: 0 0 1.1rem;
+        margin: 0 0 1.05rem;
       }
       .next-cycle h3 {
         margin: 0 0 0.3rem;
@@ -454,7 +498,7 @@
         color: var(--gold);
         font-family: var(--font-display);
       }
-      .next-cycle p { margin: 0; font-size: 0.98rem; color: var(--ink); }
+      .next-cycle p { margin: 0; font-size: 0.97rem; color: var(--ink); }
 
       .wit-compact { margin: 0 0 0.95rem; }
       .wit-compact h3 {
@@ -657,7 +701,7 @@
       <section class="question-card" aria-label="Your question">
         <label class="flabel" for="questionInput">Your question — optional</label>
         <input type="text" id="questionInput" placeholder="e.g. Is this relationship giving back what I put into it?" autocomplete="off" />
-        <p class="area-hint" id="areaHint">Hold one question in mind, then cast. Leave blank for a general reading.</p>
+        <p class="area-hint" id="areaHint">Hold one clear question in mind, then cast. Leave blank for a general snapshot.</p>
       </section>
 
       <div class="layout">
@@ -1247,6 +1291,14 @@
           return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
         }
 
+        function nodeCode(r) {
+          if (r.key === "outside") return "OUT·" + r.band.toUpperCase();
+          if (r.key === "depths") return "DEPTH·LOW";
+          if (r.key === "circle") return "EDGE·" + r.band.toUpperCase();
+          if (r.key === "centre") return "CORE·" + r.band.toUpperCase();
+          return r.key.toUpperCase() + "·" + r.band.toUpperCase();
+        }
+
         function analyze() {
           var regions = pts.map(function (p) { return regionOf(p.x, p.y); });
           var seq = [];
@@ -1295,11 +1347,38 @@
             for (var k in counts) { if (counts[k] > bestV) { bestV = counts[k]; bestK = k; } }
             return bestK;
           }
+
+          var start = regions[0];
+          var end = regions[N - 1];
+          var domLobe = dominant(lobeCount) || "spirit";
+          var domBand = dominant(bandCount) || "earth";
+          var knotTier = crossings === 0 ? "OPEN" : (crossings <= 3 ? "SNAG" : "KNOT");
+          var modFlags = [];
+          if (touchesCentre) modFlags.push("CORE");
+          if (depthsCount / N > 0.02) modFlags.push("DEPTHS");
+          if (outsideCount / N > 0.08) modFlags.push("SPILL");
+          var un = LOBES.filter(function (l) { return !lobesTouched[l.key]; });
+          if (un.length === 1) modFlags.push("MISS_" + un[0].key.toUpperCase());
+          else if (un.length >= 2) modFlags.push("NARROW_PATH");
+          if (!modFlags.length) modFlags.push("FULL_CIRCUIT");
+
+          var signCode = [
+            nodeCode(start),
+            "→",
+            nodeCode(end),
+            "|",
+            domLobe.toUpperCase().slice(0, 3) + ":" + domBand.toUpperCase().slice(0, 3),
+            "|",
+            knotTier + "(" + crossings + ")",
+            "|",
+            modFlags.join("+")
+          ].join(" ");
+
           return {
             regions: regions,
             seq: seq,
-            start: regions[0],
-            end: regions[N - 1],
+            start: start,
+            end: end,
             touchesCentre: touchesCentre,
             outsideFrac: outsideCount / N,
             depthsFrac: depthsCount / N,
@@ -1307,10 +1386,13 @@
             lobeFrac: frac(lobeCount),
             lobeBand: lobeBand,
             bandFrac: frac(bandCount),
-            dominantBand: dominant(bandCount),
-            dominantLobe: dominant(lobeCount),
+            dominantBand: domBand,
+            dominantLobe: domLobe,
             crossings: crossings,
             crossingZones: crossingZones,
+            knotTier: knotTier,
+            modFlags: modFlags,
+            signCode: signCode,
             signature: seq.map(function (r) {
               if (r.key === "outside") return "Outside the Circle";
               if (r.key === "depths") return "The Depths";
@@ -1331,8 +1413,18 @@
         }
         function pct(f) { return Math.round(f * 100) + "%"; }
 
+        function isVagueQuery(q) {
+          if (!q) return false;
+          var cleaned = q.trim().toLowerCase().replace(/[^a-z0-9\s]/g, "");
+          if (!cleaned) return true;
+          if (cleaned.length <= 2) return true;
+          var words = cleaned.split(/\s+/);
+          if (words.length === 1 && words[0].length <= 3) return true;
+          return false;
+        }
+
         function detectArea(q) {
-          if (!q || !q.trim()) return LENSES.general;
+          if (!q || !q.trim() || isVagueQuery(q)) return LENSES.general;
           var s = " " + q.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/'s\b/g, "").replace(/s'\b/g, "s").replace(/[^a-z0-9' ]/g, " ") + " ";
           function has() {
             for (var i = 0; i < arguments.length; i++) {
@@ -1367,12 +1459,16 @@
         questionInput.addEventListener("input", function () {
           var q = questionInput.value.trim();
           if (!q) {
-            areaHint.textContent = "Hold one question in mind, then cast. Leave blank for a general reading.";
+            areaHint.textContent = "Hold one clear question in mind, then cast. Leave blank for a general snapshot.";
+            return;
+          }
+          if (isVagueQuery(q)) {
+            areaHint.innerHTML = "<strong>Unanchored prompt</strong> — a single letter or fragment gives a broad snapshot rather than a targeted answer.";
             return;
           }
           var area = detectArea(q);
           if (area.key === "general") {
-            areaHint.innerHTML = "Reading as a <strong>general snapshot</strong>.";
+            areaHint.innerHTML = "Reading as a <strong>focused situation cast</strong> — grounded in your exact question.";
           } else {
             areaHint.innerHTML = "Reading as <strong>" + area.name.toLowerCase() + "</strong> — " + area.focusShort + ".";
           }
@@ -1380,402 +1476,421 @@
 
         var LENSES = {
           love: {
-            key: "love", name: "Love & relationships", focusShort: "attraction, honesty, and whether this gives back what it takes",
-            crossLow: "The cord barely crosses itself — the signals between you are fairly clean. What you're seeing is close to what's actually being offered; there's little hidden tangle to decode.",
-            crossHigh: "needs, timing, pride, old wounds, or other people's opinions are tangled through this connection. The confusion you're feeling isn't weakness; the situation itself is knotted, and mixed signals are part of the knot.",
+            key: "love", name: "Love & relationships", focusShort: "reciprocity, honesty, and what this bond actually holds",
+            lever: "what is shown consistently vs. what is promised or hoped for",
+            crossLow: "Signals are clean and legible — there's little hidden tangle to decode between you.",
+            crossHigh: "Timing, pride, old wounds, and unspoken expectations are knotted together; pulling one strand tightens another.",
             startGloss: {
-              spirit: "You come into this question from Spirit — from meaning: what this connection is for, and whether it's worthy of your devotion.",
-              body: "You come into this question from the Body — from what's actually being done, given, shown, and felt in the flesh, day to day.",
-              mind: "You come into this question from the Mind — from the story you're telling yourself about this person, and whether it's true.",
-              centre: "You come into this question from a steady place — you already know what this connection is built on.",
-              circle: "You come into this question on the borderline — still inside it, but not settled into it; part of you is already measuring the distance to the edge.",
-              outside: "You come into this question already stretched past your own limits — giving more than this connection is set up to hold."
+              spirit: "You enter from Spirit — weighing meaning, devotion, and whether this bond is worthy of your faith.",
+              body: "You enter from Body — reading what is physically shown, given, and built day to day.",
+              mind: "You enter from Mind — looking through the story you tell yourself about what this means.",
+              centre: "You enter from the Middle — anchored in what is already steady and true between you.",
+              circle: "You enter on the Edge — half inside the bond, half measuring how much room you have left.",
+              outside: "You enter Outside the Circle — over-giving past the limit of what this connection can hold."
             },
             endAct: {
-              spirit: "Say what this connection means to you, once, in plain words — what it's for. Then let their response to that meaning, not to your charm or your effort, be the information.",
-              body: "Judge this by one concrete action this week — a plan kept, time given, effort shown in the real world. If nothing materializes, that is information, not a mystery to solve.",
-              mind: "Ask the one question you've been circling, and believe the first answer. One honest exchange of minds will do more than another month of reading signals.",
-              centre: "Name what's solid between you in one sentence. If you can say it and it's true, build from there — the next step is one more honest conversation, not a grand gesture.",
-              circle: "Hold your boundary for one full round: don't chase, don't rescue, don't explain twice. Let the quiet do its work and see who steps up.",
-              outside: "Pull your energy back first — stop feeding the part that's spilling out (the one-sided effort, the late-night overthinking) before you decide anything about them."
+              spirit: "State what this bond means to you in one plain sentence, then let their response to that meaning speak.",
+              body: "Verify one concrete action this week — a kept plan, real time, or tangible follow-through.",
+              mind: "Ask the one direct question you've been circling and take the first honest answer at face value.",
+              centre: "Name what is solid between you in one true sentence and build one honest exchange from there.",
+              circle: "Hold your boundary for one full cycle — no chasing, rescuing, or over-explaining.",
+              outside: "Pull your surplus energy back first so you decide from sufficiency rather than depletion."
             }
           },
           desire: {
-            key: "desire", name: "Sex & desire", focusShort: "wanting itself — what it wants, what it costs, and whether it's mutual",
-            crossLow: "The cord barely crosses itself — the wanting is fairly simple and fairly honest. What you feel is close to what's actually there; there isn't much self-deception wound through it.",
-            crossHigh: "wanting, guilt, loneliness, timing, and somebody else's feelings are wound through each other. The heat is real, but it isn't only heat — part of this desire is carrying other hungers that have nothing to do with this person.",
+            key: "desire", name: "Sex & desire", focusShort: "what the wanting is asking for, what it costs, and whether it is mutual",
+            lever: "distinguishing direct physical appetite from a deeper hunger being routed through it",
+            crossLow: "The wanting is direct and uncomplicated — close to what is actually present.",
+            crossHigh: "Appetite, relief, loneliness, and timing are wound together; part of the pull is carrying other hungers.",
             startGloss: {
-              spirit: "You come into this question from Spirit — you already sense this desire is a values question, not just a body question.",
-              body: "You come into this question from the Body — the wanting itself, physical and immediate, is what's loudest.",
-              mind: "You come into this question from the Mind — it's the fantasy, the story, the imagined scene that's doing most of the work.",
-              centre: "You come into this question from a steady place — you know what you want and what it would mean.",
-              circle: "You come into this question on the borderline — close to acting, close to not, and the closeness itself is the tension.",
-              outside: "You come into this question already past your own stated limits — the wanting has spilled beyond the boundaries you set for yourself."
+              spirit: "You enter from Spirit — sensing that this pull is a values and integrity question, not just physical heat.",
+              body: "You enter from Body — the immediate physical pull and bodily charge are leading.",
+              mind: "You enter from Mind — fantasy, anticipation, and imagined scenes are carrying most of the weight.",
+              centre: "You enter from the Middle — clear on what you want and what acting on it means.",
+              circle: "You enter on the Edge — right on the threshold between acting and holding back.",
+              outside: "You enter Outside the Circle — desire has spilled past your own stated limits."
             },
             endAct: {
-              spirit: "Weigh it once, honestly, against what you answer to — then act from that, not from the heat of the next encounter. If it can't survive being named in daylight, it isn't ready.",
-              body: "Get one piece of real-world information: is this wanted back, clearly, by a person who is free to want it back? Desire deserves facts before it deserves surrender.",
-              mind: "Write the fantasy down, exactly as it plays in your head — then write what it would actually look like in real life. The gap between those two pages is your answer.",
-              centre: "Name, in one sentence, what you actually want underneath the wanting — closeness, proof, escape, touch. Feed that directly, in the cleanest way available to you.",
-              circle: "Keep the boundary you already set, for one full cycle of the wanting rising and falling. Urges peak and pass; watch this one pass once and you'll know its true size.",
-              outside: "Close the spill first: end the feed — the messages, the looking, the almosts — for one full week, and see what the wanting does when it isn't being fed."
+              spirit: "Measure the pull against what you answer to in daylight before moving.",
+              body: "Check one real-world fact: is this clearly wanted back by someone free to want it?",
+              mind: "Write the imagined story beside the real-world consequence and decide from the gap.",
+              centre: "Name the underlying need — closeness, proof, release, or touch — in one honest phrase.",
+              circle: "Watch one full wave of urge rise and pass without feeding it, then see its true size.",
+              outside: "Cut the feed — messages, checking, lingering — for seven days and observe what remains."
             }
           },
           conflict: {
-            key: "conflict", name: "Hate & conflict", focusShort: "what this fight is really defending, and what it's costing you to keep it",
-            crossLow: "The cord barely crosses itself — this conflict is simpler than it feels. The issue is close to the surface, and there's little old history wound through it. It could be settled at the size it actually is.",
-            crossHigh: "old wounds, pride, other people's loyalties, and the original grievance are tangled together. You're no longer fighting one fight — you're fighting the whole knot, and every pull tightens a different strand.",
+            key: "conflict", name: "Hate & conflict", focusShort: "what the fight is defending, what is tangled in it, and what it costs",
+            lever: "separating the live friction from old scorekeeping and audience",
+            crossLow: "The friction is close to the surface — a specific issue rather than an old multi-layered war.",
+            crossHigh: "Old resentments, pride, and side-taking are braided into a knot where arguing the surface only tightens the core.",
             startGloss: {
-              spirit: "You come into this from Spirit — this is about a value or a line that matters to you, not just irritation.",
-              body: "You come into this from the Body — the fight is living in your flesh: tension, lost sleep, a stomach that knows their name.",
-              mind: "You come into this from the Mind — it's the rehearsing, the imaginary arguments, the case you keep building at 2 a.m.",
-              centre: "You come into this from a steady place — you know what you actually need here, underneath the noise.",
-              circle: "You come into this on the borderline — still in relationship with this person or situation, but at the very edge of what you'll hold.",
-              outside: "You come into this already past your limits — the conflict has spilled beyond anything you can actually govern."
+              spirit: "You enter from Spirit — defending a core line or principle rather than petty irritation.",
+              body: "You enter from Body — tension, bracing, and physical stress are holding the charge.",
+              mind: "You enter from Mind — rehearsed arguments and mental scorekeeping are running hot.",
+              centre: "You enter from the Middle — clear on what you actually need underneath the noise.",
+              circle: "You enter on the Edge — standing right at the boundary of what you will tolerate.",
+              outside: "You enter Outside the Circle — conflict has spilled into territory you cannot govern."
             },
             endAct: {
-              spirit: "State the value once, in one sentence, as a fact about yourself — not an accusation about them. Then let your conduct, not the argument, carry it.",
-              body: "Do the one physical thing: create the distance, change the arrangement, send the short message, close the door. End one rehearsal by making one fact.",
-              mind: "Write their strongest honest case, as fairly as you can, on paper. If you can't, you don't yet know what you're fighting — and that's the first thing to fix.",
-              centre: "Say the one true sentence this whole conflict is about — to yourself first. Every next move gets measured against it, and most of the fight will fall away on its own.",
-              circle: "Hold the one boundary, completely, once: the no-contact, the declined invitation, the unanswered bait. A boundary half-kept teaches everyone it's negotiable.",
-              outside: "Withdraw your energy from the parts of this fight you can't govern — the gossip, the audience, the scorekeeping. Fight only the part that's actually yours, at its real size."
+              spirit: "State your boundary once as a fact about yourself, then let action carry it.",
+              body: "Make one physical shift — distance, schedule, or a clean pause — to break the somatic loop.",
+              mind: "Write down the clearest fair version of the other side so you know the exact issue you're meeting.",
+              centre: "Speak the single true sentence this conflict is really about before taking the next step.",
+              circle: "Hold one clean boundary completely once — no half-measures or reopened bait.",
+              outside: "Drop the parts you cannot govern (audience, scorekeeping, gossip) and handle only your line."
             }
           },
           money: {
-            key: "money", name: "Money", focusShort: "what's actually coming in, what's leaking out, and what the numbers honestly say",
-            crossLow: "The cord barely crosses itself — your money picture is fairly simple. Income and outgo aren't tangled against each other; the problem, if there is one, is a single visible thing.",
-            crossHigh: "income, debt, other people's needs, and old habits are tangled through each other. Money is being pulled in four directions by the same few dollars, and no single fix will work because the knot is the problem.",
+            key: "money", name: "Money", focusShort: "inflow, leakage, obligations, and real room to maneuver",
+            lever: "matching commitments to actual cash flow rather than hope or stress",
+            crossLow: "The numbers are relatively unknotted — pointing to one clear lever rather than systemic tangle.",
+            crossHigh: "Income, obligations, habits, and outside pulls are competing for the same dollars at once.",
             startGloss: {
-              spirit: "You come into this question from Spirit — it's really about what money means to you: safety, worth, freedom, proof.",
-              body: "You come into this question from the Body — rent, food, bills: the physical survival layer is what's loudest.",
-              mind: "You come into this question from the Mind — it's the worry-loop, the 3 a.m. arithmetic, the story about the numbers.",
-              centre: "You come into this question from a steady base — you know your reliable core, even if the edges are thin.",
-              circle: "You come into this question on the borderline — holding it together, but with almost no margin.",
-              outside: "You come into this question already overextended — committed past what actually comes in."
+              spirit: "You enter from Spirit — money here is tied to worth, security, or freedom.",
+              body: "You enter from Body — immediate survival, bills, and physical provision are front and center.",
+              mind: "You enter from Mind — mental calculation, worry loops, and projections are driving the lens.",
+              centre: "You enter from the Middle — anchored in a dependable core despite outer noise.",
+              circle: "You enter on the Edge — operating with thin margin right at the limit.",
+              outside: "You enter Outside the Circle — commitments exceed what comfortably comes in."
             },
             endAct: {
-              spirit: "Define 'enough' in one sentence — a number and what it's for. Then judge every money decision this month against that sentence alone.",
-              body: "Do the one physical thing today: pay the one bill, make the one call, move the one amount. Money anxiety shrinks around completed actions.",
-              mind: "Write the real numbers — in, out, owed, owned — on one page, today. Decide from the page, not from the feeling.",
-              centre: "Protect the core first: fund the one reliable thing before anything discretionary gets a dollar. The centre gets fed before the edges.",
-              circle: "Hold one limit all the way: the budget line, the declined expense, the rate you quoted. A money boundary kept once becomes a habit; broken once becomes a rumour.",
-              outside: "Pull one commitment back inside what you earn: end it, shrink it, or renegotiate it — before taking on anything new. Stop the spill before you bail the boat."
+              spirit: "Define 'enough' for this season in one concrete sentence and filter spending through it.",
+              body: "Complete one tangible money task today — a payment, transfer, invoice, or call.",
+              mind: "Put real inflow, fixed bills, and obligations on one sheet before making the next move.",
+              centre: "Fund and protect the steady core first before spending on anything peripheral.",
+              circle: "Hold one firm spending or pricing limit for a full cycle without bending it.",
+              outside: "Trim or renegotiate one leaking obligation before adding anything new."
             }
           },
           work: {
-            key: "work", name: "Work & calling in the world", focusShort: "effort, reward, and whether the exchange is fair",
-            crossLow: "The cord barely crosses itself — the moving parts here are fairly separate. The problem, if there is one, is a single clear thing, not a system tangled against itself.",
-            crossHigh: "too much is being pushed through the same few hours, dollars, or people. Work, money, and rest are competing for the same resources, and one part is quietly carrying more than its share.",
+            key: "work", name: "Work & calling in the world", focusShort: "effort, return, leverage, and whether the exchange is sound",
+            lever: "putting energy where real leverage and fair return meet",
+            crossLow: "The moving parts are distinct — a single bottleneck rather than a tangled mess.",
+            crossHigh: "Too many demands, roles, or priorities are crowded into the same hours and competing for traction.",
             startGloss: {
-              spirit: "You come into this question from Spirit — from whether this work means anything and is worthy of you.",
-              body: "You come into this question from the Body — hours, workload, money, and sheer physical capacity are what's driving it.",
-              mind: "You come into this question from the Mind — a plan, a decision, a strategy question is what's driving it.",
-              centre: "You come into this question from a steady base — you know what your reliable core is, even if the edges are messy.",
-              circle: "You come into this question on the borderline — still holding the situation together, but close to the edge of what you can carry.",
-              outside: "You come into this question already overextended — committed past what your time and money can actually hold."
+              spirit: "You enter from Spirit — asking whether this work is meaningful and worth your conviction.",
+              body: "You enter from Body — hours, stamina, output, and daily execution are the pressure point.",
+              mind: "You enter from Mind — positioning, strategy, and decision-making are the focus.",
+              centre: "You enter from the Middle — grounded in a reliable skill or core strength.",
+              circle: "You enter on the Edge — holding output together near full capacity.",
+              outside: "You enter Outside the Circle — stretched across more obligations than your bandwidth holds."
             },
             endAct: {
-              spirit: "Reconnect the work to its meaning in one concrete way: do the part of it you'd do for free, first, once — and notice what it does to the rest.",
-              body: "Do the one practical thing today: send the invoice, set the price, block the hours, or finish the deliverable. Then stop and reset.",
-              mind: "Write the plan on one page: the offer, the price, the next three steps. A strategy you can see is a strategy you can follow.",
-              centre: "Return to the core earner: spend your next work block on the one thing that reliably brings in money or security, and let the extras wait.",
-              circle: "Hold one limit all the way: the rate, the deadline, or the day off. A boundary kept once teaches everyone — including you — that it's real.",
-              outside: "Pull one commitment back inside what you can manage: finish it, hand it off, or decline it outright. No new obligations until the spill is closed."
+              spirit: "Do the core piece of the work that carries real meaning first, before admin or noise.",
+              body: "Finish one concrete deliverable, block, or outreach step and mark it complete.",
+              mind: "Write a one-page plan naming the offer, the bottleneck, and the next three actions.",
+              centre: "Put your next focused block into the highest-return core activity and defer extras.",
+              circle: "Defend one clear boundary around scope, rate, or hours today.",
+              outside: "Drop, pause, or hand off one overextended commitment before starting another."
             }
           },
           body: {
-            key: "body", name: "Body, health & energy", focusShort: "capacity, rest, and what your body is actually asking for",
-            crossLow: "The cord barely crosses itself — your energy isn't tangled against itself. This looks less like a system at war and more like a single clear shortage: rest, fuel, time, or quiet.",
-            crossHigh: "demands are stacked on the same tired system, and recovery keeps getting interrupted by the very things that caused the depletion. The tangle itself is now part of the exhaustion.",
+            key: "body", name: "Body, health & energy", focusShort: "recovery, capacity, daily rhythm, and somatic signals",
+            lever: "honoring physical recovery and stopping energy leaks early",
+            crossLow: "Energy isn't heavily knotted — it points to a straightforward need such as rest, fuel, or pace.",
+            crossHigh: "Strain and recovery are colliding — habits that drain energy are interrupting the rest needed to heal.",
             startGloss: {
-              spirit: "You come into this question from Spirit — some part of you suspects this exhaustion is about meaning, not just rest.",
-              body: "You come into this question from the Body itself — the flesh is what's loudest: tired, sore, wired, or worn.",
-              mind: "You come into this question from the Mind — it's the mental noise and vigilance that's pressing on your energy.",
-              centre: "You come into this question from a steadier place than you may feel — some core rhythm is still intact.",
-              circle: "You come into this question on the borderline — holding together, but with very little margin left.",
-              outside: "You come into this question already past your limits — the spill has already happened; this is about recovery, not performance."
+              spirit: "You enter from Spirit — sensing that physical fatigue is tied to meaning or inner strain.",
+              body: "You enter from Body — somatic signals, fatigue, tension, or health are speaking directly.",
+              mind: "You enter from Mind — mental vigilance and racing thoughts are taxing physical energy.",
+              centre: "You enter from the Middle — an underlying steady rhythm is still available.",
+              circle: "You enter on the Edge — running close to your energy ceiling.",
+              outside: "You enter Outside the Circle — expenditure has outrun recovery."
             },
             endAct: {
-              spirit: "Give recovery a reason: schedule one thing worth being well for, however small, inside the next week — and let the body heal toward something.",
-              body: "Protect one practical thing today — a bedtime, a meal, an hour with no input — and treat it as an appointment you can't move.",
-              mind: "Empty the mind once, on paper: every open loop, worry, and obligation, out of your head and onto a page before bed. Then let the page hold it overnight.",
-              centre: "Return to the one rhythm that works: do the thing your body already trusts, once, fully, and let that be today's entire achievement.",
-              circle: "Keep one boundary around your energy for a full day — say the no, close the door, log off — and notice that nothing collapses.",
-              outside: "Stop the biggest leak first: name the one thing draining you that returns nothing, and cut it off for one full cycle before deciding anything else."
+              spirit: "Pair recovery with a clear reason to heal and protect that space this week.",
+              body: "Lock in one non-negotiable physical anchor today — sleep window, meal, walk, or quiet.",
+              mind: "Offload every open loop onto paper so your nervous system doesn't have to hold it.",
+              centre: "Return to one trusted daily rhythm and let steady consistency do the work.",
+              circle: "Protect one clean boundary around your time and energy for a full day.",
+              outside: "Cut the single biggest drain on your stamina for one full cycle first."
             }
           },
           family: {
-            key: "family", name: "Family, children & home", focusShort: "who carries what, and what home is supposed to feel like",
-            crossLow: "The cord barely crosses itself — people's roles and needs here are fairly untangled. The issue in front of you is probably the whole issue; there isn't a second hidden one underneath it.",
-            crossHigh: "roles, old history, and unspoken expectations are tangled together. One person is likely carrying weight that belongs to the whole household, and everyone's reacting to the tangle, not just to each other.",
+            key: "family", name: "Family, children & home", focusShort: "household load, roles, protection, and emotional climate",
+            lever: "clarifying who carries what and stabilizing the shared home rhythm",
+            crossLow: "Household roles and issues are relatively distinct — addressable without digging up everything at once.",
+            crossHigh: "Unspoken expectations, history, and daily tasks are tangled together in the household.",
             startGloss: {
-              spirit: "You come into this question from Spirit — from what this family means and what it's supposed to stand for.",
-              body: "You come into this question from the Body — the house, the money, the schedule, the daily physical load.",
-              mind: "You come into this question from the Mind — from what's unsaid, assumed, and rehearsed in this family.",
-              centre: "You come into this question from a steady bond — whatever else is strained, the core of this family holds.",
-              circle: "You come into this question on the borderline — the household is holding together, but the margin is thin.",
-              outside: "You come into this question already stretched past what this home can hold — something has spilled beyond its walls or its capacity."
+              spirit: "You enter from Spirit — looking at what this home stands for and what binds it.",
+              body: "You enter from Body — schedules, chores, shelter, and hands-on daily care are front and center.",
+              mind: "You enter from Mind — assumptions, unsaid stories, and mental load are shaping the view.",
+              centre: "You enter from the Middle — anchored in a core bond that still holds.",
+              circle: "You enter on the Edge — keeping household balance with narrow margin.",
+              outside: "You enter Outside the Circle — external pressures are spilling into home life."
             },
             endAct: {
-              spirit: "Name the family's centre out loud, in one sentence, at one ordinary moment — what this home is for. Shared meaning stated once does quiet work for months.",
-              body: "Fix the one practical thing: divide the task, set the schedule, agree the amount. Machinery first; feelings often follow relief.",
-              mind: "Have the one honest conversation, about the one thing, with the one person — not the whole history, just this. Then let it land.",
-              centre: "Do the steady thing this family already trusts — the meal, the call, the ritual — once, on purpose, and let it remind everyone what the centre is.",
-              circle: "Hold one household boundary all the way: the quiet hour, the closed door, the agreed limit. Consistency is what makes it real.",
-              outside: "Bring one spilled thing back inside the walls: end the outside drain on this home's time or money before taking on anything new."
+              spirit: "Name the one value or anchor this home runs on in a calm, ordinary moment.",
+              body: "Set or fix one practical household routine, task split, or schedule item today.",
+              mind: "Have one direct, focused conversation about the specific issue rather than the whole past.",
+              centre: "Repeat one steady family ritual or anchor that reminds everyone of the center.",
+              circle: "Keep one clear household boundary — quiet hours, limits, or follow-through — consistently.",
+              outside: "Shield the home from one outside drain on time, attention, or money."
             }
           },
           grief: {
-            key: "grief", name: "Grief & death", focusShort: "what was lost, what remains, and how the living carry it",
-            crossLow: "The cord barely crosses itself — this grief is clean, in the way grief can be: one loss, mourned directly. There's little guilt, conflict, or unfinished business wound through it. Clean grief still hurts; it just doesn't also accuse.",
-            crossHigh: "grief is tangled with guilt, relief, anger, old history, or things unsaid. You're not mourning one thing — you're mourning the whole knot, and some strands of it aren't sorrow at all.",
+            key: "grief", name: "Grief & death", focusShort: "honoring what was lost while finding ground for what continues",
+            lever: "giving grief a clean container without turning sorrow into self-blame",
+            crossLow: "The loss is distinct — sorrow itself rather than a tangled web of guilt or unfinished fights.",
+            crossHigh: "Grief is braided with guilt, anger, relief, or unsaid words that make mourning heavier to carry.",
             startGloss: {
-              spirit: "You come into this question from Spirit — it's about meaning: where they are, what the love is now, whether anything continues.",
-              body: "You come into this question from the Body — the grief is physical: exhaustion, appetite gone or ravenous, a chest that aches.",
-              mind: "You come into this question from the Mind — it's the replaying, the what-ifs, the last conversation edited a hundred times.",
-              centre: "You come into this question from a steadier place than the grief suggests — the centre of you is holding.",
-              circle: "You come into this question on the borderline — functioning, contained, but with almost nothing to spare.",
-              outside: "You come into this question already spilled — the grief is beyond what your current life can hold, and it shows."
+              spirit: "You enter from Spirit — holding questions of meaning, continuity, and love after loss.",
+              body: "You enter from Body — grief is showing up physically in weight, sleep, or appetite.",
+              mind: "You enter from Mind — memory, replay, and what-ifs are occupying the foreground.",
+              centre: "You enter from the Middle — a quiet, unbroken core remains steady beneath the loss.",
+              circle: "You enter on the Edge — containing grief while keeping daily life standing.",
+              outside: "You enter Outside the Circle — the weight of loss is overflowing current capacity."
             },
             endAct: {
-              spirit: "Make one small ritual — a candle, a visit, a letter, a date kept — and do it deliberately. Grief with a ritual has somewhere to go; grief without one goes everywhere.",
-              body: "Let the body grieve once, physically: cry if it comes, walk far, sleep without apologising. One act of physical mourning, fully permitted.",
-              mind: "Tell the story once, whole, to one witness or one page — what happened, what they were to you, what you didn't get to say. Then close the telling for today.",
-              centre: "Stand on the unbroken part for one deliberate moment: name one thing in you this loss did not take. Build nothing on it yet — just know it's there.",
-              circle: "Give the grief a container: one hour, one place, one chair that is its territory — and permission to leave it there when the hour ends.",
-              outside: "Ask for one concrete help — a meal, a ride, a person to sit in the room. Grief this size was never meant to be carried solo, and asking is the step."
+              spirit: "Mark the loss with one deliberate ritual or remembrance so sorrow has a dedicated place.",
+              body: "Give your body one unhurried act of care or release — rest, walk, or tears — without judgment.",
+              mind: "Put what you want to remember or say onto one page, then give your mind a rest for today.",
+              centre: "Name one quiet truth or strength in you that this loss has not taken.",
+              circle: "Set aside a defined time or space to feel the grief rather than holding it back all day.",
+              outside: "Accept or ask for one concrete practical support this week — you don't have to carry all of it alone."
             }
           },
           power: {
-            key: "power", name: "Power & control", focusShort: "who decides, what you actually govern, and what was never yours to carry",
-            crossLow: "The cord barely crosses itself — the lines of authority here are fairly clean. Who decides what is mostly clear; the friction is a single point, not a system.",
-            crossHigh: "authority, pride, fear, and old submission or old rebellion are tangled together. Every decision is secretly about every other decision, and people are fighting for position when they think they're fighting about the issue.",
+            key: "power", name: "Power & control", focusShort: "actual authority, where you hold leverage, and where you don't",
+            lever: "exercising real authority inside your domain instead of fighting for leverage elsewhere",
+            crossLow: "Lines of authority are fairly clear — pointing to a specific decision rather than a power struggle.",
+            crossHigh: "Control, pride, fear, and old dynamics are tangled into every move.",
             startGloss: {
-              spirit: "You come into this question from Spirit — it's about dignity and what power is for, not just who wins.",
-              body: "You come into this question from the Body — the power is practical: resources, access, whose name is on what.",
-              mind: "You come into this question from the Mind — it's about perception: who is believed, whose story governs.",
-              centre: "You come into this question from your own centre — you know what is yours to decide here.",
-              circle: "You come into this question on the borderline — your authority holds, but only just, and only where you actively keep it.",
-              outside: "You come into this question from outside your own authority — reacting to other people's power instead of exercising your own."
+              spirit: "You enter from Spirit — focused on dignity, right conduct, and what power is meant to serve.",
+              body: "You enter from Body — tangible access, resources, and physical presence hold the weight.",
+              mind: "You enter from Mind — perception, leverage, and framing are where the contest plays out.",
+              centre: "You enter from the Middle — grounded in real self-command.",
+              circle: "You enter on the Edge — holding authority right at a contested line.",
+              outside: "You enter Outside the Circle — reacting to forces outside your actual control."
             },
             endAct: {
-              spirit: "Decide what your power is for, in one sentence — then make the one decision that sentence requires, and let the rest go.",
-              body: "Enforce the one practical fact: sign or don't sign, grant or don't grant, open the door or close it. Power becomes real in acts, not announcements.",
-              mind: "Map the real structure on paper: who decides each thing, actually. Then spend your force only where the map says your word counts.",
-              centre: "Govern your own domain completely and visibly — the small territory where your authority is real — and stop campaigning outside it.",
-              circle: "Hold the one line: the decision already made, kept once under pressure. Authority is mostly just a boundary that survived being tested.",
-              outside: "Resign from one battle that was never yours. Withdraw your energy from governing what you cannot govern, and feel how much power comes back with it."
+              spirit: "Decide what your authority is for in one sentence and act in alignment with it.",
+              body: "Take one decisive, concrete action within the territory you actually control.",
+              mind: "Map out what you directly control vs. what you only influence, and act on the first list.",
+              centre: "Lead quietly and firmly from your own center without campaigning for approval.",
+              circle: "Hold your stated line once under pressure without over-arguing it.",
+              outside: "Step out of a contest where you have no real lever and reclaim that energy."
             }
           },
           freedom: {
-            key: "freedom", name: "Freedom & escape", focusShort: "what's actually holding you, and what a real door looks like",
-            crossLow: "The cord barely crosses itself — the trap is simpler than it feels: one lock, not ten. Most of what's holding you is a single arrangement, debt, or agreement — and single things can be changed.",
-            crossHigh: "money, duty, love, fear, and habit are tangled into the bars together. Pulling any one strand tightens another, which is why every escape plan so far has collapsed — the knot has to be loosened strand by strand, in the right order.",
+            key: "freedom", name: "Freedom & escape", focusShort: "what truly constrains you and what a practical exit looks like",
+            lever: "building a real structural exit rather than fantasizing or blowing things up impulsively",
+            crossLow: "The constraint looks like a single lock rather than ten — one clear change can shift it.",
+            crossHigh: "Money, habit, fear, and obligation are woven into the constraint together; untangle in sequence.",
             startGloss: {
-              spirit: "You come into this question from Spirit — the longing is for a life that means something, not just a different room.",
-              body: "You come into this question from the Body — it's the practical trap that's loudest: money, lease, obligation, geography.",
-              mind: "You come into this question from the Mind — it's the story of being stuck, retold daily, that's pressing hardest.",
-              centre: "You come into this question from a freer centre than you credit — part of you is already living unheld.",
-              circle: "You come into this question on the borderline — one foot in the life you have, one testing the edge of it.",
-              outside: "You come into this question already spilled outside your own life — living in the fantasy of elsewhere more than in the place you are."
+              spirit: "You enter from Spirit — seeking room to breathe and live in alignment with what matters.",
+              body: "You enter from Body — physical constraints, schedule, money, or location are pressing.",
+              mind: "You enter from Mind — feeling boxed in by stories, dread, or over-analysis.",
+              centre: "You enter from the Middle — an inner part of you already knows how to stand unmoved.",
+              circle: "You enter on the Edge — poised right at the threshold of change.",
+              outside: "You enter Outside the Circle — mentally or emotionally checked out ahead of a real plan."
             },
             endAct: {
-              spirit: "Name what the freedom is for — one sentence, one picture of the life. Then take the smallest step that belongs to that life, today, from inside this one.",
-              body: "Move one physical fact: save the first amount, set the date, give the notice, learn the first skill. A door is built from facts, not longings.",
-              mind: "Test one bar: pick the belief that holds you ('I can't because…') and run one small real-world experiment against it this week.",
-              centre: "Enlarge the free part: spend one deliberate hour living from the part of you that's already unheld — and notice it was available all along.",
-              circle: "Keep one boundary that protects the exit plan: the savings nobody raids, the hour nobody books. Freedom under construction needs a fence.",
-              outside: "Come home to the actual situation for one full assessment: real numbers, real dates, real options. The fantasy has had your energy long enough; give the plan a week of it."
+              spirit: "Name the life you are moving toward — not just what you want to escape.",
+              body: "Take one concrete building step today — save a set amount, set a date, or build a skill.",
+              mind: "Test one 'I can't' assumption against hard facts and one small real-world experiment.",
+              centre: "Act from your freest, clearest self on one small choice today.",
+              circle: "Protect one resource — time, money, or quiet — dedicated to your next step.",
+              outside: "Bring your attention back to real numbers, dates, and options for one focused week."
             }
           },
           friendship: {
-            key: "friendship", name: "Friendship & belonging", focusShort: "who your people are, and whether you're letting yourself be found by them",
-            crossLow: "The cord barely crosses itself — the social picture is fairly clean. The distance you feel is probably simple and specific — time, geography, one unmade call — not a deep rejection pattern.",
-            crossHigh: "old rejections, social fear, other people's busyness, and your own guardedness are tangled together. Every new attempt at closeness has to pass through the whole knot of every old one.",
+            key: "friendship", name: "Friendship & belonging", focusShort: "mutual care, real presence, and where you belong",
+            lever: "choosing depth and reciprocity over performance or isolation",
+            crossLow: "The dynamic is fairly straightforward — often a matter of timing, reach-out, or clear presence.",
+            crossHigh: "Past guard, old hurts, busyness, and assumptions are tangled into connection.",
             startGloss: {
-              spirit: "You come into this question from Spirit — the loneliness is existential: you want to be known, not just accompanied.",
-              body: "You come into this question from the Body — it's about presence: people physically around, or their absence from your days.",
-              mind: "You come into this question from the Mind — it's the story ('nobody…', 'I always…') that's loudest, and stories can lie.",
-              centre: "You come into this question from a steady self — you know who you are; the question is where your people are.",
-              circle: "You come into this question on the borderline — at the edge of a group or a friendship, half in and half out.",
-              outside: "You come into this question from outside the circle entirely — watching other people's belonging like weather in a country you don't live in."
+              spirit: "You enter from Spirit — looking for genuine kinship and being known at depth.",
+              body: "You enter from Body — shared space, company, and physical presence matter most right now.",
+              mind: "You enter from Mind — stories about acceptance or distance are shaping what you see.",
+              centre: "You enter from the Middle — comfortable enough in yourself to reach out cleanly.",
+              circle: "You enter on the Edge — standing half in, half out of a group or bond.",
+              outside: "You enter Outside the Circle — observing connection from the outside rather than participating."
             },
             endAct: {
-              spirit: "Let one person in at the real level: share the actual inner thing — the work, the fear, the belief — with the one most likely to understand it.",
-              body: "Put your body in a room with your people: one meal, one walk, one gathering attended in the flesh. Presence first; depth follows it more often than it precedes it.",
-              mind: "Have one real conversation: ask one person a true question and answer one honestly yourself. Depth is a practice, not a personality trait.",
-              centre: "Invite from the centre: contact the one person you'd choose if you weren't afraid of the answer — once, simply, without apology for existing.",
-              circle: "Stay for the whole thing once: the full event, the full visit, without the early exit. Belonging often arrives in the last twenty minutes.",
-              outside: "Stop spending on audiences for one week — no performing, no broadcasting — and put that exact energy into one actual person."
+              spirit: "Share one real inner truth with someone who has earned your trust.",
+              body: "Show up in person for one shared meal, walk, or gathering this week.",
+              mind: "Ask one direct, genuine question and listen without rehearsing your defense.",
+              centre: "Reach out simply to one person you value without over-qualifying the invitation.",
+              circle: "Stay present through the full moment instead of pulling back early.",
+              outside: "Stop performing for an audience and put that attention into one real relationship."
             }
           },
           betrayal: {
-            key: "betrayal", name: "Betrayal & trust", focusShort: "what actually happened, what it broke, and what trust would have to be made of now",
-            crossLow: "The cord barely crosses itself — what happened here is fairly simple, however painful: one act, one breach, legible motives. Simple betrayals can be judged cleanly and answered proportionately.",
-            crossHigh: "the betrayal is tangled with love, dependence, shared history, and possibly your own earlier blindness. Every feeling about it pulls three others with it, which is why you can't settle on a single response for more than an hour.",
+            key: "betrayal", name: "Betrayal & trust", focusShort: "what was broken, what is verified, and what terms apply now",
+            lever: "grounding your response in verified behavior and self-trust rather than obsession",
+            crossLow: "The breach itself is distinct — cleaner to judge once you face what happened plainly.",
+            crossHigh: "History, attachment, anger, and self-doubt are knotted around the breach.",
             startGloss: {
-              spirit: "You come into this question from Spirit — it's about the verdict: what this was, morally, and what you answer to now.",
-              body: "You come into this question from the Body — the betrayal is living in your flesh: vigilance, nausea at their name, sleep broken at 3 a.m.",
-              mind: "You come into this question from the Mind — it's the detective work: timelines, screenshots, the case that never closes.",
-              centre: "You come into this question from a steadier centre than the shock suggests — part of you already knows the whole truth of this.",
-              circle: "You come into this question on the borderline — still inside the relationship or arrangement, deciding what it is now.",
-              outside: "You come into this question already spilled — the betrayal has flooded past its banks into the whole of your life."
+              spirit: "You enter from Spirit — reckoning with integrity, oath, and what trust means.",
+              body: "You enter from Body — shock, tension, or gut reaction is carrying the signal.",
+              mind: "You enter from Mind — piecing together timelines, proof, and explanations.",
+              centre: "You enter from the Middle — an inner witness already sees the core truth.",
+              circle: "You enter on the Edge — deciding whether and how to stay inside the arrangement.",
+              outside: "You enter Outside the Circle — the breach is spilling into areas it shouldn't run."
             },
             endAct: {
-              spirit: "Reach the verdict: say, in one sentence, what this was and what it means for what they are to you now. Then let conduct follow the verdict instead of renegotiating it daily.",
-              body: "Change one physical fact: revoke one access, create one distance, return or reclaim one thing. The body calms when the ground actually changes.",
-              mind: "Write the account once — only what you know, dated and plain — and close the investigation for a set period. New evidence may come; the daily re-searching is a choice you can stop making.",
-              centre: "Consult the part of you that knew: write down what your instincts said and when. Rebuilding self-trust starts with honouring the witness you ignored.",
-              circle: "Set the new terms in one clear statement — what access, what contact, what would end it — and keep them once, exactly as stated.",
-              outside: "Build one levee: one domain of your life — work, sleep, one friendship — declared off-limits to this betrayal's flood, and defended for a week."
+              spirit: "State clearly what this breach means for what is true and what is permissible.",
+              body: "Make one concrete protective change — access, distance, or physical boundary.",
+              mind: "Write down only verified facts on one page and set a pause on endless re-checking.",
+              centre: "Honor the early intuition or signal you noticed and set terms from there.",
+              circle: "Define clear conditions for trust or distance and hold them consistently.",
+              outside: "Ring-fence one core part of your life — sleep, work, or health — from the fallout."
             }
           },
           addiction: {
-            key: "addiction", name: "Addiction & habit", focusShort: "what the habit is feeding, what triggers it, and what one clean cycle looks like",
-            crossLow: "The cord barely crosses itself — this habit is fairly simple in structure: one trigger, one ritual, one payoff. Simple loops are breakable at any of their three points, and you get to choose the weakest.",
-            crossHigh: "the habit is tangled with stress, loneliness, pain, celebration, and specific people and hours. It isn't one habit anymore — it's the knot your whole day is tied around, which is why white-knuckling one strand never holds.",
+            key: "addiction", name: "Addiction & habit", focusShort: "triggers, relief loops, environment, and one clean cycle",
+            lever: "interrupting the trigger-to-relief chain early and bringing in real support",
+            crossLow: "The loop has a clear trigger-and-payoff shape — interruptible at a specific point.",
+            crossHigh: "Stress, mood, environment, and habit are tightly braided; willpower alone fights the whole knot.",
             startGloss: {
-              spirit: "You come into this question from Spirit — you already know this is about what your life is for, not just what you consume.",
-              body: "You come into this question from the Body — the craving, the ritual, the physical hour of it is what's loudest.",
-              mind: "You come into this question from the Mind — it's the bargaining, the 'just once', the negotiations that start before noon.",
-              centre: "You come into this question from a steadier place than the habit admits — the clean self is present in this cast.",
-              circle: "You come into this question on the borderline — clean for stretches, then at the edge, then over it. The borderline itself is your address right now.",
-              outside: "You come into this question already spilled — the habit is currently running more of your life than you are."
+              spirit: "You enter from Spirit — seeing the habit as a sign of what your life is meant to serve.",
+              body: "You enter from Body — craving, physical state, and habitual timing are loudest.",
+              mind: "You enter from Mind — bargaining, rationalizing, and 'just once' loops are active.",
+              centre: "You enter from the Middle — your clearer, steadier self is still present.",
+              circle: "You enter on the Edge — right at the line between holding steady and slipping.",
+              outside: "You enter Outside the Circle — the loop is pulling ahead of your chosen limits."
             },
             endAct: {
-              spirit: "Put the bigger reason on the scale, in writing, where the craving can see it — and tell one person the truth about the habit's real size. Surrender to help is a step, not a defeat.",
-              body: "Change the body's state at the danger hour: eat, walk, sleep, be somewhere the ritual can't happen. One defended hour, today, at the exact time it usually wins.",
-              mind: "Map the loop on paper — trigger, ritual, payoff, cost — and choose the single weakest point to interrupt tomorrow. Fight the map, not the fog.",
-              centre: "Run one clean cycle from the centre: one full day arranged around the steady self's schedule — its meals, its hours, its ending. One day, complete, is the proof the loop can close.",
-              circle: "Keep one boundary for one full cycle of craving: the thing not bought, the place not visited, the phone put in another room — held until the urge peaks and passes, once.",
-              outside: "Cut the biggest leak first: end the supply line — delete, block, hand over, tell the person who enables it. No recovery plan survives an open supply."
+              spirit: "Tell one trusted person or support circle the honest scale of what you're carrying.",
+              body: "Change your physical setting or routine during the exact hour the urge usually hits.",
+              mind: "Write out trigger → cue → urge → cost and pick one concrete interruption for tomorrow.",
+              centre: "Complete one clean, grounded day anchored in steady meals, sleep, and structure.",
+              circle: "Hold one boundary through a full urge cycle until it rises and passes.",
+              outside: "Remove or block the most direct access point before relying on resolve."
             }
           },
           fear: {
-            key: "fear", name: "Fear", focusShort: "what the fear is actually guarding, and how big the danger really is",
-            crossLow: "The cord barely crosses itself — this fear is fairly singular: one thing, feared fairly directly. Singular fears can be measured, tested, and often shrunk by a single piece of real information.",
-            crossHigh: "this fear is tangled with old fears, other people's warnings, and imagined consequences stacked on imagined consequences. You're not afraid of one thing — you're afraid of the whole knot, and knots always look bigger than any danger inside them.",
+            key: "fear", name: "Fear", focusShort: "what the fear is guarding, actual risk vs. dread, and steady action",
+            lever: "separating real present danger from imagined worst-case chains",
+            crossLow: "The fear points to a single clear thing — easier to test and size accurately.",
+            crossHigh: "Past fears and stacked 'what-ifs' are tangled together, making the threat look larger than it is.",
             startGloss: {
-              spirit: "You come into this question from Spirit — the fear is existential: about safety in the deepest sense, about whether you're held at all.",
-              body: "You come into this question from the Body — the fear is physical: a racing system, braced muscles, a stomach that won't unclench.",
-              mind: "You come into this question from the Mind — it's the scenarios: rehearsed disasters, each more detailed than the last.",
-              centre: "You come into this question from a steadier centre than the fear admits — some part of you is not frightened, and it's in this cast.",
-              circle: "You come into this question on the borderline — managing, functioning, but with the fear pressed against every edge.",
-              outside: "You come into this question already spilled — the fear has flooded past the situation that caused it into everything else."
+              spirit: "You enter from Spirit — touching deep questions of safety, surrender, and trust.",
+              body: "You enter from Body — adrenaline, bracing, and physical alarm are running.",
+              mind: "You enter from Mind — worst-case scenarios and mental rehearsal are driving fear.",
+              centre: "You enter from the Middle — a calm, unalarmed part of you is still reachable.",
+              circle: "You enter on the Edge — functioning while feeling pressure right at the rim.",
+              outside: "You enter Outside the Circle — fear is spilling beyond its original trigger into other areas."
             },
             endAct: {
-              spirit: "Bring your faith to it deliberately, once — the prayer, the practice, the surrender — not as a last resort but as the first move, and notice what it does to the fear's volume.",
-              body: "Give the body one small piece of counter-evidence: the smallest real version of the feared thing, survived on purpose. Bodies believe experiences, not arguments.",
-              mind: "Write the fear as a claim: the exact event, its real probability, the actual evidence, the worst case and what you'd do then. Most fears shrink to a page.",
-              centre: "Inventory the ground: list what is settled, safe, and proven in this situation — on paper. Stand the next decision on that list, not on the alarm.",
-              circle: "Hold one ordinary day inside the boundary: the routine kept, the fear not consulted on small decisions. Functioning is itself an argument the fear can't answer.",
-              outside: "Confine the fear to its actual territory: name the one situation it belongs to, and practise returning it there — out loud if needed — each time it floods somewhere else."
+              spirit: "Anchor yourself in faith, prayer, or a grounding practice before reacting to dread.",
+              body: "Take one small, deliberate step that gives your body real evidence of safety or competence.",
+              mind: "Write the exact feared event, its real likelihood, and what you'd do if it happened.",
+              centre: "List what is currently solid, safe, and proven, and step from that list.",
+              circle: "Keep your normal daily routine intact so fear doesn't run small decisions.",
+              outside: "Name the exact boundary of the situation so fear stops bleeding into everything else."
             }
           },
           shame: {
-            key: "shame", name: "Shame & guilt", focusShort: "what actually happened, who it really belongs to, and what repair — not hiding — looks like",
-            crossLow: "The cord barely crosses itself — this shame is attached to something fairly specific and singular. Specific shame can be answered specifically: with facts, with proportion, sometimes with one repair.",
-            crossHigh: "shame is tangled with other people's judgements, old family weather, and possibly shame that was never yours to begin with. You're carrying a knot in which your part may be much smaller than the whole — but it's all being stored in your name.",
+            key: "shame", name: "Shame & guilt", focusShort: "fact vs. self-condemnation, accountability vs. hiding, and repair",
+            lever: "moving from hiding and self-attack to honest accountability or clean release",
+            crossLow: "The guilt or shame attaches to a specific act or moment — clearer to address directly.",
+            crossHigh: "Old judgment, other people's voices, and self-condemnation are tangled together.",
             startGloss: {
-              spirit: "You come into this question from Spirit — it's about your worth at the deepest level: whether you're still acceptable, still lovable, still held.",
-              body: "You come into this question from the Body — the shame is physical: the flinch, the urge to disappear, the heat in the face.",
-              mind: "You come into this question from the Mind — it's the prosecution: the case against you, rehearsed and perfected.",
-              centre: "You come into this question from a steadier centre than the shame admits — the uncondemned part of you is present in this cast.",
-              circle: "You come into this question on the borderline — living a normal life at the edges while the shame holds the interior.",
-              outside: "You come into this question already spilled — the shame has escaped its event and is colouring everything you attempt."
+              spirit: "You enter from Spirit — touching questions of worth, grace, and being acceptable.",
+              body: "You enter from Body — flinching, heat, or wanting to disappear is present.",
+              mind: "You enter from Mind — harsh inner prosecution and replay are active.",
+              centre: "You enter from the Middle — an uncondemned core of you is still intact.",
+              circle: "You enter on the Edge — appearing steady outside while carrying weight inside.",
+              outside: "You enter Outside the Circle — shame is coloring choices far beyond its origin."
             },
             endAct: {
-              spirit: "Ask for the mercy directly — in prayer, in confession, or from the one person whose forgiveness matters — instead of waiting to feel worthy of it first. Mercy requested is how mercy usually arrives.",
-              body: "Make the one repair that exists: the apology, the repayment, the changed behaviour, done once in the real world. If no repair exists, the debt is to the past, and the past accepts no payments — that's your release.",
-              mind: "Write the two documents separately: page one, only the facts of what happened; page two, the verdict you drew from them. Then cross-examine page two like it was written about a stranger you liked.",
-              centre: "Spend one deliberate hour living from the uncondemned part — doing what it would do, at its pace. Shame loses jurisdiction a little every time you act from the centre.",
-              circle: "Tell one safe person the hidden thing, once, in plain words. Shame's whole power is the hiding; one honest telling, survived, demotes it permanently.",
-              outside: "Reclaim one room: choose one area of life — the work, the friendship, the pleasure — and practise entering it without the shame as your introduction. One room at a time is how a house is recovered."
+              spirit: "Ask for mercy, forgiveness, or honest grace directly rather than waiting to earn it first.",
+              body: "Make one concrete repair if one exists — or release a past debt that cannot be repaid today.",
+              mind: "Separate bare facts on one side from harsh conclusions on the other and test the conclusion.",
+              centre: "Take one calm, upright action from your steady center without self-punishment.",
+              circle: "Speak the hidden thing plainly to one safe, grounded person.",
+              outside: "Step into one healthy area of life — work, care, or craft — without wearing shame as armor."
             }
           },
           joy: {
-            key: "joy", name: "Joy & celebration", focusShort: "whether you'll let the good thing be as big as it is, and how to keep it",
-            crossLow: "The cord barely crosses itself — this good thing is simple and clean: little guilt, little complication, few strings. Simple joy mostly needs one thing from you: permission.",
-            crossHigh: "the joy is tangled with guilt, other people's envy or grief, timing, or the fear of what's next. You're celebrating with one hand and apologising with the other, and the tangle is taxing a happiness that should be paying you.",
+            key: "joy", name: "Joy & celebration", focusShort: "receiving what is good, staying present, and sustaining it",
+            lever: "letting good things land cleanly without guilt, bracing, or rushing past them",
+            crossLow: "The good thing is clean and open — mostly asking you to receive and enjoy it.",
+            crossHigh: "Guilt, bracing for the other shoe to drop, or conflicting demands are crowding the good.",
             startGloss: {
-              spirit: "You come into this question from Spirit — the joy feels meaningful, almost like a sign, and you want to know what it asks of you.",
-              body: "You come into this question from the Body — the joy is physical: energy, appetite, lightness in the flesh.",
-              mind: "You come into this question from the Mind — you're thinking about the good thing: how it happened, whether it lasts, what it means.",
-              centre: "You come into this question from a steady centre — the joy is landing in a life prepared to hold it.",
-              circle: "You come into this question on the borderline — happy, but braced; one hand on the joy, one on the exit.",
-              outside: "You come into this question from outside your own circle — the good thing is happening, but you feel strangely apart from it, watching your own celebration."
+              spirit: "You enter from Spirit — experiencing joy as grace, gratitude, or confirmation.",
+              body: "You enter from Body — lightness, vitality, or physical enjoyment is present.",
+              mind: "You enter from Mind — reflecting on how this came together and how to keep it.",
+              centre: "You enter from the Middle — receiving good from a grounded, ready place.",
+              circle: "You enter on the Edge — enjoying the moment while keeping one hand on the exit.",
+              outside: "You enter Outside the Circle — watching good happen slightly apart from full presence."
             },
             endAct: {
-              spirit: "Give the thanks, deliberately and specifically — to the people, the luck, the work, the grace. Gratitude is how joy gets signed and stored in your name.",
-              body: "Celebrate in the flesh, once, properly: the meal, the music, the people, the day off taken without guilt. Mark it in the body so the body remembers being allowed this.",
-              mind: "Write down how this good thing actually happened — the real causes, your part included. A joy you understand is a joy you can repeat on purpose.",
-              centre: "Anchor it: connect the good thing to the steady part of your life with one decision — save it, schedule its sequel, tell its story as part of your story.",
-              circle: "Keep the boundary around it for its full season: don't apologise for it, don't shrink it for other people's comfort, don't spend it all in the first week.",
-              outside: "Come inside your own good fortune: slow down, be present for one full experience of it without documenting, fixing, or bracing. Presence is the whole step."
+              spirit: "Give specific thanks — to people, effort, or grace — so gratitude anchors the gain.",
+              body: "Enjoy it physically and deliberately today without guilt or rushing to the next task.",
+              mind: "Note what helped create this good outcome so you can repeat the conditions intentionally.",
+              centre: "Connect this positive shift to a steady habit or plan so it lasts.",
+              circle: "Don't shrink or apologize for what is going well — hold the space for its season.",
+              outside: "Drop the urge to analyze or brace and be fully present for one moment of it."
             }
           },
           decision: {
-            key: "decision", name: "A decision", focusShort: "what each option actually costs, and which one you can stand behind",
-            crossLow: "The cord barely crosses itself — the options here are cleaner than they feel. They don't tangle into each other much; choosing one doesn't secretly commit you to the other.",
-            crossHigh: "the options are tangled: money in one is tied to people in the other, and choosing feels impossible because every thread pulls on three others. Untangling one thread may matter more than deciding today.",
+            key: "decision", name: "A decision", focusShort: "true trade-offs, hidden knots, and a choice you can stand behind",
+            lever: "deciding on clear criteria rather than keeping both doors half-open",
+            crossLow: "The choices are fairly distinct — less tangled together than they may feel.",
+            crossHigh: "Money, relationships, and timing cross between the options, making a clean split feel knotted.",
             startGloss: {
-              spirit: "You come into this decision from Spirit — pulled by what each option would mean for the life you answer to.",
-              body: "You come into this decision from the Body — through cost, energy, time, and what each option does to your actual days.",
-              mind: "You come into this decision from the Mind — through analysis, and the analysis hasn't closed.",
-              centre: "You come into this decision from a steady place — some part of you has, honestly, already decided; the rest is negotiation.",
-              circle: "You come into this decision on the borderline — you've been holding both options open, and the holding itself is becoming the cost.",
-              outside: "You come into this decision already overextended — part of the difficulty is that neither option fits the capacity you actually have right now."
+              spirit: "You enter from Spirit — weighing which choice honors what you truly stand for.",
+              body: "You enter from Body — weighing real cost, time, energy, and daily impact.",
+              mind: "You enter from Mind — analyzing pros, cons, and outcomes.",
+              centre: "You enter from the Middle — one part of you already knows the cleaner call.",
+              circle: "You enter on the Edge — holding options open is starting to cost energy of its own.",
+              outside: "You enter Outside the Circle — stretch or outside noise is distorting the choice."
             },
             endAct: {
-              spirit: "Say your deciding value in one sentence, out loud. Then pick the option that honours it — and let the other one go the same day.",
-              body: "Write the real numbers and dates for both options, on paper, today. Decide between facts, not between fears.",
-              mind: "Give your own reasoning one uninterrupted hour and one page — then decide by what you wrote, not by the loudest feeling that visits afterward.",
-              centre: "Trust the part that already decided: take the first physical step of that option today, before the negotiation reopens.",
-              circle: "Set the deadline and keep it: decide by the day you name, with the information you have by then. The boundary is the decision's container.",
-              outside: "Shrink the decision first: cut the outside noise and the overcommitment, then re-ask the question at the size your life can actually hold."
+              spirit: "Name your non-negotiable standard in one sentence and choose the option that fits it.",
+              body: "Compare real costs, dates, and workload on paper and pick based on concrete facts.",
+              mind: "Set a clear decision window, write your reasoning once, and commit without re-opening it.",
+              centre: "Take the first concrete step of the option your steadier judgment already favors.",
+              circle: "Set a firm deadline to decide so lingering doesn't drain both paths.",
+              outside: "Strip out outside noise and overcommitment first, then make the call at true scale."
             }
           },
           purpose: {
-            key: "purpose", name: "Purpose & direction", focusShort: "what stays constant in you, and what is just noise around it",
-            crossLow: "The cord barely crosses itself — your path isn't tangled against itself. The way is fairly clear of obstruction; what's missing is motion, not permission.",
-            crossHigh: "callings, obligations, and other people's versions of your life are tangled together. Some of what feels like confusion about purpose is actually interference: too many signals claiming the same frequency.",
+            key: "purpose", name: "Purpose & direction", focusShort: "what endures in your direction vs. borrowed noise and distraction",
+            lever: "acting on the thread you keep returning to rather than waiting for a bolt of clarity",
+            crossLow: "Direction isn't heavily tangled — the call is clearer than the hesitation around it.",
+            crossHigh: "Borrowed expectations, side paths, and competing roles are crowding your signal.",
             startGloss: {
-              spirit: "You come into this question from Spirit itself — the hunger is direct: what am I for?",
-              body: "You come into this question from the Body — through what you actually do with your days, and whether it feeds or starves you.",
-              mind: "You come into this question from the Mind — through the story of your life, and whether the story makes sense.",
-              centre: "You come into this question from the centre itself — you already stand on the thing; the question is what to build on it.",
-              circle: "You come into this question on the borderline — you've been containing this calling, keeping it inside a life that fits around it rather than one built on it.",
-              outside: "You come into this question from outside your own circle — living at a distance from your own centre, in arrangements that scatter more than they gather."
+              spirit: "You enter from Spirit — asking directly what you are meant to build and serve.",
+              body: "You enter from Body — testing direction through what you actually practice each day.",
+              mind: "You enter from Mind — looking for coherence in your story and next chapter.",
+              centre: "You enter from the Middle — standing on a core thread that has lasted.",
+              circle: "You enter on the Edge — keeping calling tucked into the margins of a busy life.",
+              outside: "You enter Outside the Circle — pulled outward by arrangements that scatter your center."
             },
             endAct: {
-              spirit: "Don't search for a new calling this week. Name the oldest one — the thing you've returned to for years — and do it once, deliberately, as if it counted.",
-              body: "Give the calling a practice: one scheduled hour, one repeated act, one place in the week where it happens whether you feel inspired or not.",
-              mind: "Write the sentence: what your life is about, in words you'd sign. Then make the next small decision from that sentence alone.",
-              centre: "Write the constant in one sentence — what you do in every season of your life — and make your next small decision from that sentence alone.",
-              circle: "Put a container around it: a time, a place, a form. What gets a boundary gets protected long enough to grow.",
-              outside: "Call your energy home: end one commitment to a borrowed path, and spend that exact time on your own direction instead."
+              spirit: "Do one deliberate act tied to the calling you've returned to over time.",
+              body: "Give your direction a scheduled slot or physical practice this week regardless of mood.",
+              mind: "Write one plain sentence stating what your work/life is aiming at right now.",
+              centre: "Build from the constant thread that stays true across changing seasons.",
+              circle: "Give your calling a protected container — a set time, place, or format.",
+              outside: "Step back from one borrowed obligation and put that time toward your own path."
             }
           },
           general: {
-            key: "general", name: "Where things stand", focusShort: "the overall shape of things right now",
-            crossLow: "The cord barely crosses itself — nothing here is seriously tangled against itself. The shape is clean; what you see is close to what it is.",
-            crossHigh: "too much is being pushed through the same few people, hours, or dollars. One part of this is carrying more than its share, and the tangle is real, not imagined.",
+            key: "general", name: "Where things stand", focusShort: "the live shape of your situation right now",
+            lever: "naming the real pressure point and taking one grounded step",
+            crossLow: "The line is relatively clear — what you see is close to what is actually moving.",
+            crossHigh: "Multiple pressures or threads are crossing at once, creating friction that needs untangling.",
             startGloss: {
-              spirit: "You come into this from Spirit — meaning, faith, and what you answer to is what's driving things right now.",
-              body: "You come into this from the Body — flesh, work, money, and daily capacity is what's driving things right now.",
-              mind: "You come into this from the Mind — thought, story, and decision is what's driving things right now.",
-              centre: "You come into this from the middle — a steady place. You already know what matters most here.",
-              circle: "You come into this on the edge of the circle — still inside your situation, but right on the borderline; nothing has spilled yet, and nothing has quite settled either.",
-              outside: "You come into this from outside the circle — stretched too thin, spending energy beyond what you can actually manage right now."
+              spirit: "You enter from Spirit — meaning, conviction, and what you answer to are leading.",
+              body: "You enter from Body — daily energy, work, money, and physical reality are leading.",
+              mind: "You enter from Mind — thought, narrative, and decision-making are leading.",
+              centre: "You enter from the Middle — anchored in a steady center.",
+              circle: "You enter on the Edge — right at the boundary of a shift.",
+              outside: "You enter Outside the Circle — stretched past what comfortably holds."
             },
             endAct: {
-              spirit: "Reconnect with what you answer to: one deliberate act of meaning — the practice, the prayer, the work that's truly yours — done once, on purpose, before anything practical.",
-              body: "Make it real today: one hour of work, one payment, one block on the calendar, or one thing fixed. Action first — then stop and reset.",
-              mind: "Think it through on paper, once: the honest account of where things stand and the one decision it points to. Then take that decision out of the realm of rumination.",
-              centre: "Do the next round from the same steady place: one small complete cycle, then a real pause before anything bigger.",
-              circle: "Keep one boundary all the way — finish the one thing that holds this together, and let that be enough for today.",
-              outside: "Pull one thing back in: pick the commitment that's spilling outside what you can manage — finish it, release it, or put a clear limit on it — and start nothing new until that's done."
+              spirit: "Take one deliberate action aligned with what feels true and meaningful to you.",
+              body: "Complete one concrete, practical task today so momentum is grounded in reality.",
+              mind: "Put where things stand on paper in plain language and pick the single clearest move.",
+              centre: "Work steadily from what is already reliable and finish one cycle cleanly.",
+              circle: "Hold one clear boundary or finish one key commitment today.",
+              outside: "Pull back one overextended commitment before taking anything new on."
             }
           }
         };
@@ -1785,13 +1900,13 @@
         function startGlossFor(key) {
           var g = lens().startGloss[key];
           if (g) return g;
-          if (key === "depths") return "You come into this question from The Depths — the lowest part of your lower nature, where " + lens().name.toLowerCase() + " is being driven from underneath thought and flesh: compulsion, shame, and survival, not choice.";
-          return "";
+          if (key === "depths") return "You enter from The Depths — beneath conscious plan and habit, where compulsion, shame, or survival is driving.";
+          return lens().startGloss.body;
         }
         function endActFor(key) {
           var g = lens().endAct[key];
           if (g) return g;
-          if (key === "depths") return "Bring the buried part up one level: say the plain truth about the compulsive, shame-driven part of this — to one person, or one page — and take the smallest survival-level step first (food, sleep, safety, help) before any bigger decision.";
+          if (key === "depths") return "Bring what's buried into plain daylight — to one trusted person or page — and take a survival-sized steady step first.";
           return lens().endAct.body;
         }
 
@@ -1805,14 +1920,95 @@
 
         function buildNext(a) {
           var base = endActFor(a.end.key);
-          if (a.end.key === "centre" || a.end.key === "outside" || a.end.key === "circle") return base;
-          if (a.end.band === "lower") return base + " Keep it small, concrete, and repeatable — habits and consequences change through steps, not grand vows.";
-          if (a.end.band === "higher") return base + " Do it from your best side — the side of " + lobeByKey(a.end.key).name + " that is " + STATE_EXPR[a.end.key].higher + " — and keep it that clean.";
-          return base + " Keep it earthly and concrete: a time, a place, a thing done with the hands or the calendar.";
+          if (a.end.key === "centre" || a.end.key === "outside" || a.end.key === "circle" || a.end.key === "depths") {
+            if (a.crossings >= 4) return base + " Untangle one strand first rather than forcing a sweeping fix.";
+            return base;
+          }
+          if (a.end.band === "lower") return base + " Keep it small and concrete — habits and consequences shift through repeatable steps.";
+          if (a.end.band === "higher") return base + " Move from your clearest side of " + lobeByKey(a.end.key).name + " (" + STATE_EXPR[a.end.key].higher + ").";
+          return base + " Keep it practical and grounded in a specific time or action.";
+        }
+
+        /* ---------- Combinatoric Outcome Engine (1,000+ Sign Combinations) ---------- */
+        function buildOutcomeMatrix(a, q) {
+          var L = lens();
+          var startCode = nodeCode(a.start);
+          var endCode = nodeCode(a.end);
+          var domL = lobeByKey(a.dominantLobe) || LOBES[0];
+          var domB = BANDS[a.dominantBand] || BANDS.earth;
+          var un = untouchedLobes(a);
+          var vague = isVagueQuery(q);
+
+          var polarityLabel = "";
+          if (a.start.band === "higher" && a.end.band === "lower") polarityLabel = "Descent / Ground-Test";
+          else if (a.start.band === "lower" && a.end.band === "higher") polarityLabel = "Ascent / Elevation";
+          else if (a.start.key === a.end.key && a.start.band === a.end.band) polarityLabel = "Echo / Doubled Sign";
+          else if (a.touchesCentre && a.end.key === "centre") polarityLabel = "Return to Center";
+          else if (a.end.key === "depths" || a.depthsFrac > 0.02) polarityLabel = "Depths Reckoning";
+          else if (a.end.key === "outside" || a.outsideFrac > 0.15) polarityLabel = "Threshold Spill";
+          else if (a.end.key === "circle") polarityLabel = "Rim / Containment";
+          else polarityLabel = domL.name + " · " + domB.short + " Current";
+
+          var signTitle = polarityLabel + " — " + startCode + " → " + endCode;
+
+          var verdict = "";
+          if (vague && q) {
+            verdict = "<strong>Unanchored prompt (“" + escapeHtml(q) + "”):</strong> Because your input is only a brief fragment, treat this as an open cloth snapshot rather than a specific answer. " +
+              "The cord moves from <strong>" + regionLabel(a.start) + "</strong> to <strong>" + regionLabel(a.end) + "</strong> with <strong>" + a.crossings + (a.crossings === 1 ? " crossing" : " crossings") + "</strong>.";
+          } else if (a.end.key === "depths") {
+            verdict = "<strong>This settles in The Depths:</strong> Underneath intention or story, compulsion, shame, or survival pressure is steering the outcome right now — not surface planning.";
+          } else if (a.end.key === "outside") {
+            verdict = "<strong>This spills past the rim:</strong> As things stand, energy or stakes are leaking outside what you can cleanly hold or govern.";
+          } else if (a.end.key === "circle") {
+            verdict = "<strong>This resolves at the boundary:</strong> The outcome turns on holding a clean line or finishing one defined container rather than over-reaching.";
+          } else if (a.end.key === "centre") {
+            verdict = "<strong>This returns to the Middle:</strong> A steady core is reachable here — clarity comes from what doesn't move rather than more noise.";
+          } else {
+            var endL = lobeByKey(a.end.key);
+            verdict = "<strong>Outcome settles in " + endL.name + " (" + BANDS[a.end.band].short + "):</strong> " +
+              (q ? "For “" + escapeHtml(q) + "”, " : "Right now, ") +
+              "this is decided through " + STATE_EXPR[endL.key][a.end.band] + " (" + L.lever + ").";
+          }
+
+          var enterBeat = startGlossFor(a.start.key);
+
+          var pathBeat = "The cord carries <strong>" + pct(a.lobeFrac.spirit) + " Spirit · " + pct(a.lobeFrac.body) + " Body · " + pct(a.lobeFrac.mind) + " Mind</strong> " +
+            "and <strong>" + pct(a.bandFrac.higher) + " Higher · " + pct(a.bandFrac.earth) + " Earth · " + pct(a.bandFrac.lower) + " Lower</strong>, " +
+            "weighing heaviest in <strong>" + domL.name + " (" + domB.name + ")</strong>. " +
+            (a.touchesCentre ? "It passes through the Middle." : "It bypasses the Middle.");
+
+          var knotBeat = "";
+          if (a.crossings === 0) {
+            knotBeat = "<strong>Clean line (0 crossings):</strong> " + L.crossLow;
+          } else if (a.crossings <= 3) {
+            knotBeat = "<strong>" + a.crossings + (a.crossings === 1 ? " snag" : " snags") + (a.crossingZones.length ? " in " + a.crossingZones.join(", ") : "") + ":</strong> " +
+              "Friction is localized rather than a total lock — watch where the cord loops back on itself.";
+          } else {
+            knotBeat = "<strong>Knotted (" + a.crossings + " crossings" + (a.crossingZones.length ? " · " + a.crossingZones.join(", ") : "") + "):</strong> " +
+              L.crossHigh;
+          }
+          if (un.length) {
+            knotBeat += " <strong>Untouched:</strong> " + un.map(function (x) { return x.name; }).join(", ") + " is absent from this cast.";
+          }
+          if (a.outsideFrac > 0.15) {
+            knotBeat += " <strong>Spill (" + pct(a.outsideFrac) + "):</strong> Part of the cord lies outside the circle.";
+          }
+
+          var settleBeat = landingConcise(a);
+
+          return {
+            signTitle: signTitle,
+            verdict: verdict,
+            enterBeat: enterBeat,
+            pathBeat: pathBeat,
+            knotBeat: knotBeat,
+            settleBeat: settleBeat
+          };
         }
 
         function factsList(a) {
           var items = [];
+          items.push("<li><strong>Cast Sign:</strong> <code>" + escapeHtml(a.signCode) + "</code></li>");
           items.push("<li><strong>The Seeker</strong> (light cowrie — where you start) landed <strong>" + regionLabel(a.start) + "</strong>" + (a.start.tip ? ", at its far edge" : "") + ".</li>");
           items.push("<li>The cord travelled: <strong>" + a.signature + "</strong>.</li>");
           items.push("<li>It <strong>" + (a.touchesCentre ? "touched the Middle" : "never touched the Middle") + "</strong>.</li>");
@@ -1873,99 +2069,24 @@
           return "This cast is clean and complete — the only question left is whether you'll do the next step.";
         }
 
-        function plainGloss(key) {
-          if (key === "spirit") return "what feels meaningful and right to you";
-          if (key === "body") return "your energy, health, and day-to-day practical life — time, money, effort";
-          return "your thoughts and the story you keep telling yourself";
-        }
-        function plainBandShort(band) {
-          if (band === "higher") return "you at your best";
-          if (band === "earth") return "ordinary, everyday life";
-          return "urges, habits, and consequences";
-        }
-        function plainBandLong(band) {
-          if (band === "higher") return "most of it is running through you at your best — clear-headed, generous, acting on what you actually value";
-          if (band === "earth") return "most of it sits in ordinary everyday life — practical, grounded stuff, neither your best nor your worst";
-          return "most of it is being driven by urges, habits, and their consequences — the part of you that acts first and pays later";
-        }
-        function plainPlace(r) {
-          if (r.key === "centre") return "in the middle of the cloth — the steady part of this situation that doesn't change";
-          if (r.key === "outside") return "outside the circle altogether — beyond what you can actually hold or control right now";
-          if (r.key === "circle") return "right on the edge of the circle — at the very limit of what you can hold";
-          if (r.key === "depths") return "down in the lowest part of the cloth — the stuck place underneath your body and your thoughts, where shame, compulsion, or just getting through the day is in charge";
-          return "in " + r.name + " — " + plainGloss(r.key) + " — on the side of " + plainBandShort(r.band);
-        }
-        function plainPlaceShort(r) {
-          if (r.key === "centre") return "in the middle";
-          if (r.key === "outside") return "outside the circle";
-          if (r.key === "circle") return "on the edge of the circle";
-          if (r.key === "depths") return "in that lowest, stuck stretch";
-          return "in " + r.name;
-        }
-        function plainHonesty(a) {
-          var un = untouchedLobes(a);
-          if (a.end.key === "depths" || a.start.key === "depths" || a.depthsFrac >= 0.12)
-            return "part of this is being run by the stuck, shame-driven part of you, underneath thought and intention — and that part needs honesty and real support, not more willpower speeches";
-          if (!a.touchesCentre)
-            return "you still haven't pinned down the one thing about this that doesn't change, and until you do, every answer to this question will keep wobbling";
-          if (a.outsideFrac > 0.15)
-            return "some of what you're spending on this — time, energy, feeling, money — is going to places that can't give anything back, and that's the cost nobody's counting";
-          if (un.length)
-            return "one whole side of this — " + un[0].name.toLowerCase() + ", " + plainGloss(un[0].key) + " — never shows up at all, and the situation keeps quietly routing around that gap";
-          if (a.crossings >= 4)
-            return "the tangle itself is the problem here, not any single strand of it — pulling one thread just tightens the others";
-          if (a.dominantBand === "lower")
-            return "most of this is being driven by habit, appetite, and consequence rather than by your best judgement, and describing it in nicer language won't change that";
-          return "there's no hidden problem in this cast — the only open question is whether you'll act on what it points to";
-        }
-        function buildSummary(a, q) {
-          var L = lens();
-          var S = [];
-          if (q) S.push("You asked: \u201C" + escapeHtml(q) + "\u201D In plain terms, this is a question about " + L.focusShort + ".");
-          else S.push("You didn't ask a specific question, so take this as a plain snapshot of your situation right now — " + L.focusShort + ".");
-          S.push("The cord starts " + plainPlace(a.start) + ", so that's where you're coming into this from.");
-          var dom = lobeByKey(a.dominantLobe);
-          if (dom) S.push("Most of the cord runs through " + dom.name + " — " + plainGloss(dom.key) + " — and " + plainBandLong(a.dominantBand) + "; that's where the real weight of this situation sits.");
-          if (a.crossings === 0) S.push("The cord never crosses itself, which means nothing here is tangled against itself — what you see is basically what it is, and there's no hidden knot to untie.");
-          else if (a.crossings >= 4) S.push("The cord crosses itself " + a.crossings + " times, so a lot of this is tangled: several things are pulling against each other at once, and that tangle is a big part of why this feels so hard to move.");
-          else S.push("The cord crosses itself " + a.crossings + (a.crossings === 1 ? " time" : " times") + ", so there is some friction — places where this loops back and snags on itself — but it's a snag, not a knot.");
-          var mid = [];
-          mid.push(a.touchesCentre
-            ? "it does pass through the middle, so there is a steady, unchanging core to this that you can stand on"
-            : "it never reaches the middle — the one steady fact of this situation still hasn't been pinned down");
-          var un = untouchedLobes(a);
-          if (un.length) mid.push(un.map(function (l) { return l.name + " (" + plainGloss(l.key) + ")"; }).join(" and ") + " never show up in the cast at all");
-          if (a.depthsFrac > 0) mid.push("part of it sinks into the lowest, most stuck stretch of the cloth — where compulsion, shame, or survival mode, underneath thinking and intention, is doing the driving");
-          if (a.outsideFrac > 0.15) mid.push(pct(a.outsideFrac) + " of it lies outside the circle entirely, spent on things that can't give anything back");
-          S.push("Along the way, " + mid.join("; ") + ".");
-          var impl;
-          if (a.end.key === "centre") impl = "this can settle cleanly, from that steady middle, without dragging the whole tangle with it";
-          else if (a.end.key === "outside") impl = "as things stand, this ends by spilling past your limits rather than settling inside them";
-          else if (a.end.key === "circle") impl = "this settles by being held — a boundary actually kept, or a commitment actually finished";
-          else if (a.end.key === "depths") impl = "right now the outcome is being decided at that lowest level, underneath intention — not by what anyone means to do";
-          else impl = "so the outcome will be decided mostly by " + plainGloss(a.end.key) + ", on the side of " + plainBandShort(a.end.band);
-          S.push("In the end, the cord lands " + plainPlaceShort(a.end) + " — " + impl + "; and the honest catch is this: " + plainHonesty(a) + ".");
-          return S.join(" ");
-        }
         function comparePlain(p, c) {
           var s = [];
           if (p.end.key === c.end.key && p.end.band === c.end.band)
-            s.push("Compared with your first cast, the ending didn't move — both casts land in the same place, which makes the first answer more trustworthy, not less.");
+            s.push("Both casts land in the same state and band — reinforcing the first landing.");
           else if (p.end.key === c.end.key)
-            s.push("Compared with your first cast, the ending is in the same area but running at a different level — the destination is the same; the part of you handling it has changed.");
+            s.push("Same landing territory (" + c.end.name + "), but the level shifted from " + BANDS[p.end.band].short + " to " + BANDS[c.end.band].short + ".");
           else
-            s.push("Compared with your first cast, the ending moved — from " + p.end.name + " to " + c.end.name + " — so the narrower question is pointing you somewhere different, and this second landing is the one to act on.");
+            s.push("The landing shifted from " + p.end.name + " · " + BANDS[p.end.band].short + " to " + c.end.name + " · " + BANDS[c.end.band].short + " — act on the narrower cast's landing.");
           if (!p.touchesCentre && c.touchesCentre)
-            s.push("The first cast never found the steady middle of this; this one does — the narrower question got underneath the noise.");
+            s.push("The narrower question reached the Middle where the first missed it.");
           else if (p.touchesCentre && !c.touchesCentre)
-            s.push("The first cast found the steady middle and this one lost sight of it, so hold on to the first cast's steadiness while you use this one's detail.");
-          else if (!p.touchesCentre && !c.touchesCentre)
-            s.push("Neither cast reaches the steady middle — asked two different ways, that gap is still there, and it is probably the real finding.");
+            s.push("The first cast saw the Middle; keep that steadiness in mind alongside this closer view.");
           var dc = c.crossings - p.crossings;
-          if (dc <= -2) s.push("It is also less tangled than the first cast (" + p.crossings + " crossings, now " + c.crossings + ") — some of the original confusion was the size of the question, not the situation.");
-          else if (dc >= 2) s.push("It is also more tangled than the first cast (" + p.crossings + " crossings, now " + c.crossings + ") — the narrower question found the knot rather than a shortcut around it.");
+          if (dc <= -2) s.push("Crossings dropped (" + p.crossings + " → " + c.crossings + "), showing less tangle under a sharper question.");
+          else if (dc >= 2) s.push("Crossings rose (" + p.crossings + " → " + c.crossings + "), exposing a tighter knot.");
           return s.join(" ");
         }
+
         function witnessesConciseHtml(a) {
           var h = "";
           h += '<div class="wit-compact"><h3><span>I · </span>The Seeker</h3><p>' + seekerConcise(a) + "</p></div>";
@@ -1985,6 +2106,22 @@
           return '<details class="cast-details"><summary>Cast details</summary><div style="margin-top:.7rem">' + factsList(a) + '<p class="stats">' + statsLine(a) + "</p>" + (extra || "") + "</div></details>";
         }
 
+        function renderReadingBody(a, q, L, followCompareText) {
+          var m = buildOutcomeMatrix(a, q);
+          var html = "";
+          html += '<span class="sign-pill">' + escapeHtml(m.signTitle) + "</span>";
+          html += '<p class="path-line">' + escapeHtml(a.signature) + "</p>";
+          html += '<div class="verdict-box">' + m.verdict + (followCompareText ? " " + escapeHtml(followCompareText) : "") + "</div>";
+          html += '<div class="beats">';
+          html += '<div class="beat"><div class="beat-kicker">1 · Where You Enter (Seeker)</div><p>' + m.enterBeat + "</p></div>";
+          html += '<div class="beat"><div class="beat-kicker">2 · Polarity &amp; Path</div><p>' + m.pathBeat + "</p></div>";
+          html += '<div class="beat"><div class="beat-kicker">3 · Friction, Knots &amp; Gaps</div><p>' + m.knotBeat + "</p></div>";
+          html += '<div class="beat"><div class="beat-kicker">4 · Where It Settles (Landing)</div><p>' + m.settleBeat + "</p></div>";
+          html += "</div>";
+          html += '<div class="next-cycle"><h3>Your one next step</h3><p>' + buildNext(a) + "</p></div>";
+          return html;
+        }
+
         function renderReading() {
           var a = analysis; var q = castQuestion; var L = lens();
           var isFollowUp = followUpArmed && prevCast;
@@ -1993,9 +2130,7 @@
           else {
             html += "<h2>" + (q ? "Your reading" : "Where things stand") + "</h2>";
             if (q) html += '<p class="q-echo">“' + escapeHtml(q) + '” — ' + escapeHtml(L.name) + "</p>";
-            html += '<p class="path-line">' + escapeHtml(a.signature) + "</p>";
-            html += '<p class="essence">' + buildSummary(a, q) + "</p>";
-            html += '<div class="next-cycle"><h3>Your one next step</h3><p>' + buildNext(a) + "</p></div>";
+            html += renderReadingBody(a, q, L, "");
             html += whyAnnexHtml(a, "");
             html += castDetailsHtml(a, "");
             journalCtx = { q: q, areaName: L.name, followQ: "", verdict: "", next: buildNext(a), a: a };
@@ -2047,9 +2182,7 @@
           var html = "";
           html += "<h2>The follow-up reading</h2>";
           html += '<p class="q-echo">' + (pq ? "“" + escapeHtml(pq) + "” → " : "") + "“" + escapeHtml(q) + "” — " + escapeHtml(L.name) + "</p>";
-          html += '<p class="path-line">' + escapeHtml(a.signature) + "</p>";
-          html += '<p class="essence">' + buildSummary(a, q) + " " + comparePlain(p, a) + "</p>";
-          html += '<div class="next-cycle"><h3>Your one next step</h3><p>' + buildNext(a) + "</p></div>";
+          html += renderReadingBody(a, q, L, comparePlain(p, a));
           var whyExtra = "";
           if (cmp.same.length) whyExtra += "<p><strong>Stayed the same:</strong></p>" + cmp.same.map(function (s) { return "<p>" + s + "</p>"; }).join("");
           if (cmp.changed.length) whyExtra += "<p><strong>Changed:</strong></p>" + cmp.changed.map(function (s) { return "<p>" + s + "</p>"; }).join("");
@@ -2156,7 +2289,7 @@
           li.innerHTML =
             '<div class="j-head"><strong>' + head + '</strong><time>' +
             new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "</time></div>" +
-            "<p>" + escapeHtml(journalCtx.a.signature) + "</p>" +
+            "<p>" + escapeHtml(journalCtx.a.signCode || journalCtx.a.signature) + "</p>" +
             followHtml +
             "<p><strong>Your one next step:</strong> " + journalCtx.next + "</p>";
           journalList.insertBefore(li, journalList.firstChild);
