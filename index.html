@@ -896,27 +896,7 @@
         }
         function lorMeasureCast() {
 
-          /* Degree ring: 0° at top, clockwise, 12 sectors of 30° */
-          octx.save();
-          for (var deg = 0; deg < 360; deg += 10) {
-            var rad = (deg - 90) * Math.PI / 180;
-            var major = deg % 30 === 0;
-            var inner = R - (major ? 26 : 14);
-            octx.beginPath();
-            octx.moveTo(CX + Math.cos(rad) * inner, CY + Math.sin(rad) * inner);
-            octx.lineTo(CX + Math.cos(rad) * R, CY + Math.sin(rad) * R);
-            octx.strokeStyle = major ? "rgba(212,175,106,0.85)" : "rgba(212,175,106,0.40)";
-            octx.lineWidth = major ? 2 : 1;
-            octx.stroke();
-            if (major) {
-              octx.fillStyle = "rgba(239,230,212,0.62)";
-              octx.font = "600 10px 'Cinzel','Avenir Next','Segoe UI',sans-serif";
-              octx.textAlign = "center";
-              octx.textBaseline = "middle";
-              octx.fillText(String(deg), CX + Math.cos(rad) * (R - 40), CY + Math.sin(rad) * (R - 40));
-            }
-          }
-          octx.restore();
+          
 
           var lobeDist = R * 0.40, lobeRad = R * 0.545;
           var touched = LOBES.map(function () { return false; });
@@ -1095,6 +1075,28 @@
           targetCtx.clip();
           targetCtx.fillStyle = "rgba(212,175,106,0.10)";
           targetCtx.fillRect(CX - R, CY - EARTH_HALF, R * 2, EARTH_HALF * 2);
+          targetCtx.restore();
+
+          /* Degree ring: 0° at top, clockwise, 12 sectors of 30° */
+          targetCtx.save();
+          for (var deg = 0; deg < 360; deg += 10) {
+            var rad = (deg - 90) * Math.PI / 180;
+            var major = deg % 30 === 0;
+            var inner = R - (major ? 26 : 14);
+            targetCtx.beginPath();
+            targetCtx.moveTo(CX + Math.cos(rad) * inner, CY + Math.sin(rad) * inner);
+            targetCtx.lineTo(CX + Math.cos(rad) * R, CY + Math.sin(rad) * R);
+            targetCtx.strokeStyle = major ? "rgba(212,175,106,0.85)" : "rgba(212,175,106,0.40)";
+            targetCtx.lineWidth = major ? 2 : 1;
+            targetCtx.stroke();
+            if (major) {
+              targetCtx.fillStyle = "rgba(239,230,212,0.62)";
+              targetCtx.font = "600 10px 'Cinzel','Avenir Next','Segoe UI',sans-serif";
+              targetCtx.textAlign = "center";
+              targetCtx.textBaseline = "middle";
+              targetCtx.fillText(String(deg), CX + Math.cos(rad) * (R - 40), CY + Math.sin(rad) * (R - 40));
+            }
+          }
           targetCtx.restore();
 
           targetCtx.lineWidth = 2.5;
