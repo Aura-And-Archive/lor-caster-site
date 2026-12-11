@@ -6,14 +6,18 @@
     <meta name="color-scheme" content="dark light" />
     <link rel="icon" type="image/png" href="lor-caster-logo-transparent.png?v=3" />
     <meta name="description" content="LOR™ Caster — Live Interactive Cast & Reader Console." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://lorcaster.onrender.com/" />
-  <meta property="og:title" content="LOR™ Caster — Live Reading Interface" />
-  <meta property="og:description" content="LOR™ Caster — Live Interactive Cast & Reader Console." />
-  <meta property="og:image" content="https://lorcaster.onrender.com/og-card.png?v=2" />
-  <meta property="og:image:width" content="3000" />
-  <meta property="og:image:height" content="3600" />
     <title>LOR™ Caster — Live Reading Interface</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://lorcaster.onrender.com/" />
+    <meta property="og:title" content="LOR™ Caster — Live Reading Interface" />
+    <meta property="og:description" content="LOR™ Caster — Live Interactive Cast & Reader Console." />
+    <meta property="og:image" content="https://lorcaster.onrender.com/og-card.png?v=3" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="LOR™ Caster — Live Reading Interface" />
+    <meta name="twitter:description" content="LOR™ Caster — Live Interactive Cast & Reader Console." />
+    <meta name="twitter:image" content="https://lorcaster.onrender.com/og-card.png?v=3" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -454,12 +458,12 @@
           <img src="lor-caster-logo-transparent.png?v=3" alt="LOR™ Caster Seal" />
         </div>
         <h1>The LOR Caster</h1>
-        <p>Toss the cord. Trace the line. Decode the mat live.</p>
+        <p>Toss a cord. Trace a line. and the Lorcast will refine.</p>
         <div class="gold-rule" aria-hidden="true"></div>
       </header>
 
       <section class="question-card" aria-label="Client question">
-        <label class="flabel" for="questionInput">Client Question / Focus</label>
+        <label class="flabel" for="questionInput">Client Question / Concern</label>
         <input type="text" id="questionInput" placeholder="Enter the question or intention before casting…" autocomplete="off" />
       </section>
 
@@ -474,7 +478,7 @@
           </div>
           <div class="stage-status" id="stageStatus" role="status">
             <span class="dot" aria-hidden="true"></span>
-            <span id="stageStatusText">Flick the cord across the mat, or tap Toss my cord.</span>
+            <span id="stageStatusText">Flick your cord across the mat, or tap "Toss my cord."</span>
           </div>
           <div class="controls">
             <button type="button" class="primary" id="castBtn">Toss my cord</button>
@@ -485,8 +489,8 @@
 
         <section class="reading" aria-label="Live Reader Console" aria-live="polite">
           <div class="reading-empty" id="readingEmpty">
-            <h2>Awaiting the Retrace</h2>
-            <p>Cast the cord and tap “Show my reading” to trace the path and open the live notes console.</p>
+            <h2>Awaiting Line Retrace</h2>
+            <p>Cast your cord and tap “Show my reading” to trace your line path and open the live notes console.</p>
           </div>
           <div id="readingOut"></div>
         </section>
@@ -903,7 +907,6 @@
         }
         function lorMeasureCast() {
 
-          
 
           var lobeDist = R * 0.40, lobeRad = R * 0.545;
           var touched = LOBES.map(function () { return false; });
@@ -1084,6 +1087,11 @@
           targetCtx.fillRect(CX - R, CY - EARTH_HALF, R * 2, EARTH_HALF * 2);
           targetCtx.restore();
 
+          targetCtx.lineWidth = 2.5;
+          targetCtx.strokeStyle = ring;
+          targetCtx.beginPath();
+          targetCtx.arc(CX, CY, R, 0, Math.PI * 2);
+          targetCtx.stroke();
           /* Degree ring: 0° at top, clockwise, 12 sectors of 30° */
           targetCtx.save();
           for (var deg = 0; deg < 360; deg += 10) {
@@ -1105,12 +1113,6 @@
             }
           }
           targetCtx.restore();
-
-          targetCtx.lineWidth = 2.5;
-          targetCtx.strokeStyle = ring;
-          targetCtx.beginPath();
-          targetCtx.arc(CX, CY, R, 0, Math.PI * 2);
-          targetCtx.stroke();
 
           var lobeDist = R * 0.40, lobeRad = R * 0.545;
           targetCtx.lineWidth = 2;
