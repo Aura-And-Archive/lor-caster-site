@@ -259,6 +259,42 @@
         background: #ff3b30; color: #fff;
       }
       .rec-float button.rec-float-shot { background: var(--gold-soft); color: var(--gold-bright); }
+      .lor-editor-backdrop {
+        position: fixed; inset: 0; z-index: 1000; display: none;
+        background: rgba(5, 3, 10, 0.88); backdrop-filter: blur(6px);
+        align-items: center; justify-content: center; padding: 1rem;
+      }
+      .lor-editor-backdrop.open { display: flex; }
+      .lor-editor {
+        width: min(880px, 100%); max-height: calc(100vh - 2rem); overflow: auto;
+        background: #17101f; border: 1px solid var(--line-strong); border-radius: 20px;
+        box-shadow: 0 30px 80px rgba(0,0,0,0.7); padding: 1.1rem 1.1rem 1.25rem;
+        color: var(--ink);
+      }
+      .lor-editor-head { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+      .lor-editor-head h2 { margin: 0; font-family: var(--font-serif); color: var(--gold-bright); }
+      .lor-editor-head p { margin: 0.25rem 0 0; color: var(--ink-muted); font-size: 0.9rem; }
+      .lor-editor-close {
+        border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+        width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 1rem; flex: none;
+      }
+      .lor-editor video {
+        width: 100%; max-height: 52vh; background: #000; border-radius: 14px;
+        margin-top: 0.9rem; border: 1px solid var(--line);
+      }
+      .lor-editor-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.9rem; margin-top: 1rem; }
+      .lor-editor-field label { display: block; font-size: 0.78rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.4rem; }
+      .lor-editor-field input[type="range"] { width: 100%; accent-color: #b98a2f; }
+      .lor-editor-field input[type="file"] { width: 100%; color: var(--ink-soft); font-size: 0.88rem; }
+      .lor-editor-field .val { color: var(--ink-muted); font-size: 0.82rem; }
+      .lor-editor-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.1rem; }
+      .lor-editor-actions button {
+        border-radius: 999px; padding: 0.7rem 1.15rem; font: inherit; font-weight: 700; cursor: pointer;
+        border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink);
+      }
+      .lor-editor-actions button.primary { background: linear-gradient(135deg, #7d48b8, #582b87); border-color: transparent; color: #fff; }
+      .lor-editor-actions button:disabled { opacity: 0.5; cursor: default; }
+      .lor-editor-status { margin-top: 0.8rem; color: var(--ink-muted); font-size: 0.9rem; min-height: 1.3em; }
 
       .intro {
         text-align: center;
@@ -506,6 +542,7 @@
               <button type="button" id="recStartBtn" role="menuitem">🔴 Start screen recording</button>
               <button type="button" id="recStopBtn" role="menuitem" disabled>⏹ Stop &amp; save recording</button>
               <button type="button" id="recShotBtn" role="menuitem">📸 Screenshot this reading</button>
+              <button type="button" id="recEditorBtn" role="menuitem">🎬 Open LOR video editor</button>
               <div class="rec-note" id="recNote">Recording captures the tab/window you choose, plus your microphone if you allow it. Files save to your device. Hotkeys: Alt+R record/stop · Alt+S screenshot.</div>
             </div>
           </div>
@@ -514,6 +551,52 @@
             <span id="recFloatTime">REC 00:00</span>
             <button type="button" class="rec-float-shot" id="recFloatShot" title="Screenshot (Alt+S)">📸</button>
             <button type="button" id="recFloatStop" title="Stop and save (Alt+R)">⏹ STOP</button>
+          </div>
+          <div class="lor-editor-backdrop" id="lorEditorBackdrop" role="dialog" aria-modal="true" aria-label="LOR video editor">
+            <div class="lor-editor">
+              <div class="lor-editor-head">
+                <div>
+                  <h2>LOR™ Video Editor</h2>
+                  <p>Trim the reading, lay your background audio under it, export. Everything stays on your device.</p>
+                </div>
+                <button type="button" class="lor-editor-close" id="lorEditorClose" aria-label="Close editor">✕</button>
+              </div>
+              <video id="lorEditorVideo" controls playsinline></video>
+              <audio id="lorEditorMusic" loop preload="auto"></audio>
+              <div class="lor-editor-grid">
+                <div class="lor-editor-field">
+                  <label for="lorEditorVideoFile">Video</label>
+                  <input type="file" id="lorEditorVideoFile" accept="video/*" />
+                  <div class="val" id="lorEditorVideoName">Your recording will preload here.</div>
+                </div>
+                <div class="lor-editor-field">
+                  <label for="lorEditorMusicFile">Background audio</label>
+                  <input type="file" id="lorEditorMusicFile" accept="audio/*" />
+                  <div class="val" id="lorEditorMusicName">Add “Giggles in the Graveyard” or any track.</div>
+                </div>
+                <div class="lor-editor-field">
+                  <label for="lorTrimStart">Trim start <span class="val" id="lorTrimStartVal">0.0s</span></label>
+                  <input type="range" id="lorTrimStart" min="0" max="0" step="0.1" value="0" />
+                </div>
+                <div class="lor-editor-field">
+                  <label for="lorTrimEnd">Trim end <span class="val" id="lorTrimEndVal">0.0s</span></label>
+                  <input type="range" id="lorTrimEnd" min="0" max="0" step="0.1" value="0" />
+                </div>
+                <div class="lor-editor-field">
+                  <label for="lorVoiceVol">Reading / voice volume</label>
+                  <input type="range" id="lorVoiceVol" min="0" max="1" step="0.01" value="1" />
+                </div>
+                <div class="lor-editor-field">
+                  <label for="lorMusicVol">Background volume</label>
+                  <input type="range" id="lorMusicVol" min="0" max="1" step="0.01" value="0.25" />
+                </div>
+              </div>
+              <div class="lor-editor-actions">
+                <button type="button" id="lorEditorPreview">▶ Preview with audio</button>
+                <button type="button" class="primary" id="lorEditorExport">⬇ Export edited video</button>
+              </div>
+              <div class="lor-editor-status" id="lorEditorStatus"></div>
+            </div>
           </div>
           <button type="button" class="icon-pill" id="loupeToggle" aria-pressed="false" title="Toggle 2.2x magnifying glass over the mat">
             <span>🔍</span> <span id="loupeLabel">Magnifier Off</span>
@@ -528,13 +611,13 @@
         <div class="logo-emblem">
           <img src="lor-caster-logo-transparent.png?v=3" alt="LOR™ Caster Seal" />
         </div>
-        <h1>The LOR&trade; Caster</h1>
-        <p>Toss the cord. Trace the line. Decode in real-time.</p>
+        <h1>The LOR Caster</h1>
+        <p>Toss the cord. Trace the line. Decode the mat live.</p>
         <div class="gold-rule" aria-hidden="true"></div>
       </header>
 
       <section class="question-card" aria-label="Client question">
-        <label class="flabel" for="questionInput">Client Question / Concern</label>
+        <label class="flabel" for="questionInput">Client Question / Focus</label>
         <input type="text" id="questionInput" placeholder="Enter the question or intention before casting…" autocomplete="off" />
       </section>
 
@@ -549,7 +632,7 @@
           </div>
           <div class="stage-status" id="stageStatus" role="status">
             <span class="dot" aria-hidden="true"></span>
-            <span id="stageStatusText">Flick your cord across the mat, or tap "Toss my cord".</span>
+            <span id="stageStatusText">Flick the cord across the mat, or tap Toss my cord.</span>
           </div>
           <div class="controls">
             <button type="button" class="primary" id="castBtn">Toss my cord</button>
@@ -560,8 +643,8 @@
 
         <section class="reading" aria-label="Live Reader Console" aria-live="polite">
           <div class="reading-empty" id="readingEmpty">
-            <h2>Click "show my reading" To Begin</h2>
-            <p>Cast your cord and tap “Show my reading” to activate line path tracing, live note console will then open automatically.</p>
+            <h2>Awaiting the Retrace</h2>
+            <p>Cast the cord and tap “Show my reading” to trace the path and open the live notes console.</p>
           </div>
           <div id="readingOut"></div>
         </section>
@@ -1519,6 +1602,25 @@
         var recFloatTime = document.getElementById("recFloatTime");
         var recFloatStop = document.getElementById("recFloatStop");
         var recFloatShot = document.getElementById("recFloatShot");
+        var editorBtn = document.getElementById("recEditorBtn");
+        var edBackdrop = document.getElementById("lorEditorBackdrop");
+        var edVideo = document.getElementById("lorEditorVideo");
+        var edMusic = document.getElementById("lorEditorMusic");
+        var edVideoFile = document.getElementById("lorEditorVideoFile");
+        var edMusicFile = document.getElementById("lorEditorMusicFile");
+        var edVideoName = document.getElementById("lorEditorVideoName");
+        var edMusicName = document.getElementById("lorEditorMusicName");
+        var trimStart = document.getElementById("lorTrimStart");
+        var trimEnd = document.getElementById("lorTrimEnd");
+        var trimStartVal = document.getElementById("lorTrimStartVal");
+        var trimEndVal = document.getElementById("lorTrimEndVal");
+        var voiceVol = document.getElementById("lorVoiceVol");
+        var musicVol = document.getElementById("lorMusicVol");
+        var edPreview = document.getElementById("lorEditorPreview");
+        var edExport = document.getElementById("lorEditorExport");
+        var edStatus = document.getElementById("lorEditorStatus");
+        var edClose = document.getElementById("lorEditorClose");
+        var edVideoUrl = null, edMusicUrl = null, exporting = false;
         if (!recBtn || !recMenu) return;
 
         var displayStream = null, micStream = null, recorder = null;
@@ -1624,8 +1726,11 @@
             recorder.onstop = function () {
               var type = (recorder && recorder.mimeType) || "video/webm";
               var ext = type.indexOf("mp4") !== -1 ? "mp4" : "webm";
-              if (chunks.length) download(new Blob(chunks, { type: type }),
-                "lor-caster-reading_" + stamp() + "." + ext);
+              if (chunks.length) {
+                var savedBlob = new Blob(chunks, { type: type });
+                download(savedBlob, "lor-caster-reading_" + stamp() + "." + ext);
+                openEditor(savedBlob, "lor-caster-reading." + ext);
+              }
               chunks = []; recorder = null;
               cleanupStreams(); setRecordingUI(false);
               setNote("Recording saved to your device. Ready for the next reading.");
@@ -1698,6 +1803,156 @@
               });
             })
             .catch(function () { matFallback(); });
+        });
+
+        /* ---- LOR™ Video Editor: trim + background audio + export, on-device ---- */
+        function edSetStatus(t) { if (edStatus) edStatus.textContent = t; }
+        function openEditor(blob, name) {
+          if (!edBackdrop || !edVideo) return;
+          if (blob) {
+            if (edVideoUrl) URL.revokeObjectURL(edVideoUrl);
+            edVideoUrl = URL.createObjectURL(blob);
+            edVideo.src = edVideoUrl;
+            if (edVideoName) edVideoName.textContent = name || "Recording preloaded.";
+          }
+          edBackdrop.classList.add("open");
+          edSetStatus(blob ? "Recording preloaded. Add your background audio, set the trim, preview, then export."
+                           : "Choose a video, add background audio, preview, then export.");
+        }
+        function closeEditor() {
+          if (exporting) return;
+          if (edVideo) edVideo.pause();
+          if (edMusic) edMusic.pause();
+          if (edBackdrop) edBackdrop.classList.remove("open");
+        }
+        if (editorBtn) editorBtn.addEventListener("click", function () {
+          recMenu.classList.remove("open"); openEditor(null);
+        });
+        if (edClose) edClose.addEventListener("click", closeEditor);
+        if (edBackdrop) edBackdrop.addEventListener("click", function (e) {
+          if (e.target === edBackdrop) closeEditor();
+        });
+        if (edVideoFile) edVideoFile.addEventListener("change", function () {
+          var f = edVideoFile.files && edVideoFile.files[0];
+          if (f) openEditor(f, f.name);
+        });
+        if (edMusicFile) edMusicFile.addEventListener("change", function () {
+          var f = edMusicFile.files && edMusicFile.files[0];
+          if (!f) return;
+          if (edMusicUrl) URL.revokeObjectURL(edMusicUrl);
+          edMusicUrl = URL.createObjectURL(f);
+          edMusic.src = edMusicUrl;
+          if (edMusicName) edMusicName.textContent = f.name;
+          edSetStatus("Background audio loaded: " + f.name);
+        });
+        function syncTrimLabels() {
+          if (trimStartVal) trimStartVal.textContent = Number(trimStart.value).toFixed(1) + "s";
+          if (trimEndVal) trimEndVal.textContent = Number(trimEnd.value).toFixed(1) + "s";
+        }
+        if (edVideo) edVideo.addEventListener("loadedmetadata", function () {
+          var d = isFinite(edVideo.duration) ? edVideo.duration : 0;
+          trimStart.max = d; trimEnd.max = d;
+          trimStart.value = 0; trimEnd.value = d;
+          syncTrimLabels();
+        });
+        [trimStart, trimEnd].forEach(function (el) {
+          if (!el) return;
+          el.addEventListener("input", function () {
+            if (Number(trimStart.value) > Number(trimEnd.value) - 0.2) {
+              if (el === trimStart) trimStart.value = Math.max(0, Number(trimEnd.value) - 0.2);
+              else trimEnd.value = Number(trimStart.value) + 0.2;
+            }
+            syncTrimLabels();
+            if (edVideo) edVideo.currentTime = Number(el.value);
+          });
+        });
+        function applyVolumes() {
+          if (edVideo) edVideo.volume = Number(voiceVol.value);
+          if (edMusic) edMusic.volume = Number(musicVol.value);
+        }
+        [voiceVol, musicVol].forEach(function (el) {
+          if (el) el.addEventListener("input", applyVolumes);
+        });
+        if (edPreview) edPreview.addEventListener("click", function () {
+          if (!edVideo || !edVideo.src) { edSetStatus("Load a video first."); return; }
+          applyVolumes();
+          edVideo.currentTime = Number(trimStart.value) || 0;
+          if (edMusic && edMusic.src) { edMusic.currentTime = 0; edMusic.play().catch(function () {}); }
+          edVideo.play().catch(function () {});
+          edSetStatus("Previewing trimmed section with background audio…");
+        });
+        if (edVideo) edVideo.addEventListener("timeupdate", function () {
+          if (exporting) return;
+          if (edVideo.currentTime >= Number(trimEnd.value) && Number(trimEnd.value) > 0) {
+            edVideo.pause(); if (edMusic) edMusic.pause();
+          }
+        });
+        if (edExport) edExport.addEventListener("click", function () {
+          if (exporting) return;
+          if (!edVideo || !edVideo.src) { edSetStatus("Load a video first."); return; }
+          if (!window.MediaRecorder) { edSetStatus("Export is not supported in this browser."); return; }
+          exporting = true; edExport.disabled = true; edPreview.disabled = true;
+          applyVolumes();
+          var start = Number(trimStart.value) || 0;
+          var end = Number(trimEnd.value) || edVideo.duration || 0;
+          var canvas = document.createElement("canvas");
+          var vw = edVideo.videoWidth || 1280, vh = edVideo.videoHeight || 720;
+          var scale = Math.min(1, 1280 / Math.max(vw, vh));
+          canvas.width = Math.round(vw * scale / 2) * 2;
+          canvas.height = Math.round(vh * scale / 2) * 2;
+          var cx = canvas.getContext("2d");
+          var stream = canvas.captureStream(30);
+          var actx = null;
+          try {
+            actx = new (window.AudioContext || window.webkitAudioContext)();
+            var dest = actx.createMediaStreamDestination();
+            var added = false;
+            [[edVideo, Number(voiceVol.value)], [edMusic, Number(musicVol.value)]].forEach(function (pair) {
+              var el = pair[0];
+              if (!el || !el.src || !el.captureStream) return;
+              var ms = el.captureStream();
+              if (!ms.getAudioTracks().length) return;
+              var srcNode = actx.createMediaStreamSource(ms);
+              var gain = actx.createGain(); gain.gain.value = pair[1];
+              srcNode.connect(gain); gain.connect(dest); added = true;
+            });
+            if (added) dest.stream.getAudioTracks().forEach(function (t) { stream.addTrack(t); });
+          } catch (e) { /* video-only export */ }
+          var mime = pickMime();
+          var rec = new MediaRecorder(stream,
+            mime ? { mimeType: mime, videoBitsPerSecond: 6000000 } : undefined);
+          var out = [];
+          rec.ondataavailable = function (e) { if (e.data && e.data.size) out.push(e.data); };
+          rec.onstop = function () {
+            var type = rec.mimeType || "video/webm";
+            var ext = type.indexOf("mp4") !== -1 ? "mp4" : "webm";
+            download(new Blob(out, { type: type }), "lor-caster-edited_" + stamp() + "." + ext);
+            exporting = false; edExport.disabled = false; edPreview.disabled = false;
+            if (actx) { try { actx.close(); } catch (e) {} }
+            edSetStatus("Exported. Your edited reading saved to your device.");
+          };
+          edVideo.pause(); if (edMusic) edMusic.pause();
+          edVideo.currentTime = start;
+          var begin = function () {
+            edVideo.removeEventListener("seeked", begin);
+            rec.start(500);
+            if (edMusic && edMusic.src) { edMusic.currentTime = 0; edMusic.play().catch(function () {}); }
+            edVideo.play().catch(function () {});
+            edSetStatus("Exporting in real time (" + Math.max(0, end - start).toFixed(1) + "s)… keep this tab open.");
+            (function draw() {
+              if (!exporting) return;
+              cx.drawImage(edVideo, 0, 0, canvas.width, canvas.height);
+              if (edVideo.currentTime >= end || edVideo.ended) {
+                edVideo.pause(); if (edMusic) edMusic.pause();
+                if (rec.state !== "inactive") rec.stop();
+                return;
+              }
+              requestAnimationFrame(draw);
+            })();
+          };
+          edVideo.addEventListener("seeked", begin);
+          /* Fallback if seeked never fires (already at start). */
+          setTimeout(function () { if (exporting && rec.state === "inactive") begin(); }, 600);
         });
 
         /* Floating controls + hotkeys: no scrolling back to the top mid-reading.
