@@ -1785,6 +1785,10 @@
           }
         }
 
+        function waitMs(ms) {
+          return new Promise(function (resolve) { setTimeout(resolve, ms); });
+        }
+
         startBtn.addEventListener("click", function () {
           if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia || !window.MediaRecorder) {
             setNote("Screen recording is not supported in this browser. On a phone, use the device screen recorder; screenshots of the mat still work here.");
@@ -1794,6 +1798,7 @@
           var dpr = Math.min(2, window.devicePixelRatio || 1);
           var targetW = Math.round((window.screen.width || 1920) * dpr);
           var targetH = Math.round((window.screen.height || 1080) * dpr);
+          var vTrack = null;
 
           navigator.mediaDevices.getDisplayMedia({
             video: {
@@ -1809,14 +1814,20 @@
             systemAudio: "include"
           }).then(function (disp) {
             displayStream = disp;
-            var vTrack = displayStream.getVideoTracks()[0];
+            vTrack = displayStream.getVideoTracks()[0];
             if (vTrack && vTrack.applyConstraints) {
-              vTrack.applyConstraints({
+              return vTrack.applyConstraints({
                 width: { ideal: Math.max(1920, targetW) },
                 height: { ideal: Math.max(1080, targetH) },
                 frameRate: { ideal: 30 }
               }).catch(function () {});
             }
+          }).then(function () {
+            if (vTrack && vTrack.requestFrame) {
+              try { vTrack.requestFrame(); } catch (e) {}
+            }
+            return waitMs(200);
+          }).then(function () {
             return navigator.mediaDevices.getUserMedia({
               audio: { echoCancellation: true, noiseSuppression: true, sampleRate: 48000 }
             }).then(function (mic) { micStream = mic; })
@@ -2141,7 +2152,6 @@
           cx.imageSmoothingEnabled = true;
           cx.imageSmoothingQuality = "high";
 
-          /* Capture at 60fps stream ceiling with manual frame pacing so every video frame renders crisply */
           var stream = canvas.captureStream(30);
           var videoTrack = stream.getVideoTracks()[0];
           var actx = null;
@@ -2190,14 +2200,22 @@
           edVideo.pause(); if (edMusic) edMusic.pause();
           edVideo.currentTime = start;
           var begun = false;
-          var begin = function () {
+          var begin = async function () {
             if (begun) return; begun = true;
             edVideo.removeEventListener("seeked", begin);
-            /* Prime first frame before starting recorder so frame 0 isn't blank/blurry */
+            /* Pre-roll sharp frames so the encoder buffer is warm before playback begins */
             var b = applyBrightness();
+            cx.imageSmoothingEnabled = true;
+            cx.imageSmoothingQuality = "high";
             cx.filter = b === 1 ? "none" : "brightness(" + b + ") contrast(1.03)";
             cx.drawImage(edVideo, 0, 0, outW, outH);
             cx.filter = "none";
+            if (videoTrack && videoTrack.requestFrame) {
+              for (var p = 0; p < 4; p++) {
+                try { videoTrack.requestFrame(); } catch (e) {}
+                await waitMs(40);
+              }
+            }
 
             rec.start(250);
             if (edMusic && edMusic.src) { edMusic.currentTime = 0; edMusic.play().catch(function () {}); }
@@ -2209,6 +2227,8 @@
             function renderFrame() {
               if (!exporting) return;
               var curB = applyBrightness();
+              cx.imageSmoothingEnabled = true;
+              cx.imageSmoothingQuality = "high";
               cx.filter = curB === 1 ? "none" : "brightness(" + curB + ") contrast(1.03)";
               cx.drawImage(edVideo, 0, 0, outW, outH);
               cx.filter = "none";
