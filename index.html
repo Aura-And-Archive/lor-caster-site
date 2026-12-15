@@ -571,7 +571,7 @@
                 </div>
                 <div class="lor-editor-field">
                   <label for="lorEditorMusicFile">Background audio</label>
-                  <input type="file" id="lorEditorMusicFile" accept="audio/*" />
+                  <input type="file" id="lorEditorMusicFile" accept="audio/*,.ogg,.oga,.opus,.mp3,.wav,.m4a" />
                   <div class="val" id="lorEditorMusicName">Add “Giggles in the Graveyard” or any track.</div>
                 </div>
                 <div class="lor-editor-field">
@@ -1841,9 +1841,17 @@
           if (!f) return;
           if (edMusicUrl) URL.revokeObjectURL(edMusicUrl);
           edMusicUrl = URL.createObjectURL(f);
+          edMusic.muted = false;
           edMusic.src = edMusicUrl;
+          edMusic.load();
           if (edMusicName) edMusicName.textContent = f.name;
-          edSetStatus("Background audio loaded: " + f.name);
+          edSetStatus("Loading background audio: " + f.name + "…");
+          edMusic.oncanplay = function () {
+            edSetStatus("Background audio ready: " + f.name + " — press Preview with audio.");
+          };
+          edMusic.onerror = function () {
+            edSetStatus("This browser could not decode " + f.name + ". Convert it to MP3 and add it again.");
+          };
         });
         function syncTrimLabels() {
           if (trimStartVal) trimStartVal.textContent = Number(trimStart.value).toFixed(1) + "s";
@@ -1877,7 +1885,13 @@
           if (!edVideo || !edVideo.src) { edSetStatus("Load a video first."); return; }
           applyVolumes();
           edVideo.currentTime = Number(trimStart.value) || 0;
-          if (edMusic && edMusic.src) { edMusic.currentTime = 0; edMusic.play().catch(function () {}); }
+          if (edMusic && edMusic.src) {
+            edMusic.muted = false;
+            try { edMusic.currentTime = 0; } catch (e) {}
+            edMusic.play().catch(function () {
+              edSetStatus("Background audio would not play in this browser — try the MP3 version of the track.");
+            });
+          }
           edVideo.play().catch(function () {});
           edSetStatus("Previewing trimmed section with background audio…");
         });
