@@ -1760,9 +1760,8 @@
         function pickMime(preferWebmVp9) {
           /* VP9/H.264 High Profile options for sharp text rendering without VGA blockiness. */
           var cands = preferWebmVp9
-            ? ["video/webm;codecs=vp9,opus", "video/mp4;codecs=avc1.640028,mp4a.40.2",
-               "video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp8,opus", "video/webm"]
-            : ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4;codecs=avc1,mp4a.40.2",
+            ? ["video/webm;codecs=vp9,opus", "video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp8,opus", "video/webm"]
+            : ["video/mp4;codecs=avc1,mp4a.40.2",
                "video/mp4;codecs=avc1,mp4a", "video/mp4",
                "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
           for (var i = 0; i < cands.length; i++) {
@@ -1775,7 +1774,7 @@
           var mime = pickMime(preferWebmVp9);
           var opts = {
             videoBitsPerSecond: bitrate,
-            bitsPerSecond: bitrate + 192000
+            audioBitsPerSecond: 192000
           };
           if (mime) opts.mimeType = mime;
           try {
@@ -1803,9 +1802,9 @@
           navigator.mediaDevices.getDisplayMedia({
             video: {
               displaySurface: "browser",
-              width: { ideal: Math.max(1920, targetW), max: 3840 },
-              height: { ideal: Math.max(1080, targetH), max: 2160 },
-              frameRate: { ideal: 30, max: 60 }
+              width: { ideal: 1920, max: 1920 },
+              height: { ideal: 1080, max: 1080 },
+              frameRate: { ideal: 30, max: 30 }
             },
             audio: true,
             preferCurrentTab: true,
@@ -1817,16 +1816,24 @@
             vTrack = displayStream.getVideoTracks()[0];
             if (vTrack && vTrack.applyConstraints) {
               return vTrack.applyConstraints({
-                width: { ideal: Math.max(1920, targetW) },
-                height: { ideal: Math.max(1080, targetH) },
-                frameRate: { ideal: 30 }
+                width: { ideal: 1920, max: 1920 },
+                height: { ideal: 1080, max: 1080 },
+                frameRate: { ideal: 30, max: 30 }
               }).catch(function () {});
             }
           }).then(function () {
-            if (vTrack && vTrack.requestFrame) {
-              try { vTrack.requestFrame(); } catch (e) {}
-            }
-            return waitMs(200);
+            setNote("Preparing HD capture… hold still a moment.");
+            var warmStart = Date.now(), lastW = 0, stableSince = Date.now();
+            return new Promise(function (resolve) {
+              (function poll() {
+                if (vTrack && vTrack.requestFrame) { try { vTrack.requestFrame(); } catch (e) {} }
+                var w = (vTrack && vTrack.getSettings && vTrack.getSettings().width) || 0;
+                if (w !== lastW) { lastW = w; stableSince = Date.now(); }
+                var elapsed = Date.now() - warmStart;
+                if ((elapsed > 1800 && Date.now() - stableSince > 700) || elapsed > 4000) resolve();
+                else setTimeout(poll, 150);
+              })();
+            });
           }).then(function () {
             return navigator.mediaDevices.getUserMedia({
               audio: { echoCancellation: true, noiseSuppression: true, sampleRate: 48000 }
@@ -2138,9 +2145,9 @@
           var end = Number(trimEnd.value) || edVideo.duration || 0;
           var targetBitrate = exportQualityEl ? Number(exportQualityEl.value) : 28000000;
 
-          /* Preserve full native resolution up to 4K (3840px) with even dimensions for H.264/VP9 */
+          /* Cap at 1920 wide: encoder budget concentrated = sharper text than starved 3000px */
           var vw = edVideo.videoWidth || 1920, vh = edVideo.videoHeight || 1080;
-          var maxDim = 3840;
+          var maxDim = 1920;
           var scale = Math.min(1, maxDim / Math.max(vw, vh));
           var outW = Math.max(2, Math.round(vw * scale / 2) * 2);
           var outH = Math.max(2, Math.round(vh * scale / 2) * 2);
