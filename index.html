@@ -593,7 +593,7 @@
                 </div>
                 <div class="lor-editor-field">
                   <label for="lorBrightness">Export brightness</label>
-                  <input type="range" id="lorBrightness" min="0.8" max="1.8" step="0.01" value="1.35" />
+                  <input type="range" id="lorBrightness" min="0.8" max="2.2" step="0.01" value="1.65" />
                   <div class="val">Raised by default: browser exports render dark.</div>
                 </div>
                 <div class="lor-editor-field">
@@ -609,6 +609,8 @@
             </div>
           </div>
           <button type="button" class="icon-pill" id="installAppBtn" title="Install LOR Caster as an app on this computer">⬇ <span>Install App</span></button>
+          <button type="button" class="icon-pill" id="clientCastBtn" title="Upload a client's beta cast PDF">📥 <span>Client Cast</span></button>
+          <input type="file" id="clientCastFile" accept="application/pdf,.pdf" hidden />
           <button type="button" class="icon-pill" id="editorTopBtn" title="Open the LOR video editor">🎬 <span>Editor</span></button>
           <button type="button" class="icon-pill" id="loupeToggle" aria-pressed="false" title="Toggle 2.2x magnifying glass over the mat">
             <span>🔍</span> <span id="loupeLabel">Magnifier Off</span>
@@ -1594,6 +1596,69 @@
           setStatus("Flick the cord across the mat, or tap Toss my cord.", false);
         });
 
+        /* ---- Cast payload bridge (beta PDF -> alpha mirror) ---- */
+        var importAnim = null;
+        window.LORCast = {
+          getPayload: function () {
+            return {
+              app: "LOR-CAST", version: 1,
+              question: castQuestion || questionInput.value.trim(),
+              castAt: new Date().toISOString(),
+              canvas: [W, H],
+              points: pts.map(function (p) { return [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10]; }),
+              shellAngles: shellAng.slice(),
+              state: state
+            };
+          },
+          importPayload: function (payload) {
+            if (!payload || payload.app !== "LOR-CAST" || !Array.isArray(payload.points) || payload.points.length !== N) {
+              throw new Error("This PDF does not carry a LOR cast.");
+            }
+            castQuestion = payload.question || "";
+            questionInput.value = castQuestion;
+            readingOut.innerHTML = "";
+            readingEmpty.style.display = "";
+            coilAt(CX, CY);
+            var from = pts.map(function (p) { return { x: p.x, y: p.y }; });
+            var to = payload.points.map(function (pt) { return { x: Number(pt[0]), y: Number(pt[1]) }; });
+            importAnim = { from: from, to: to, start: performance.now(), dur: 1700,
+                           shellAngles: payload.shellAngles || null };
+            state = "importing";
+            setSealed(true);
+            castBtn.disabled = true; traceBtn.disabled = true; resetBtn.disabled = true;
+            setStatus("Client cast received — the cord is mirroring their throw…", true);
+          }
+        };
+        var _frame = frame;
+        frame = function () {
+          if (state === "importing" && importAnim) {
+            var t = Math.min(1, (performance.now() - importAnim.start) / importAnim.dur);
+            var e = 1 - Math.pow(1 - t, 3);
+            for (var i = 0; i < N; i++) {
+              pts[i].x = importAnim.from[i].x + (importAnim.to[i].x - importAnim.from[i].x) * e;
+              pts[i].y = importAnim.from[i].y + (importAnim.to[i].y - importAnim.from[i].y) * e;
+              pts[i].ox = pts[i].x; pts[i].oy = pts[i].y;
+              pts[i].z = Math.sin(Math.PI * t) * 26 * Math.sin(Math.PI * i / (N - 1));
+              pts[i].oz = pts[i].z;
+              pts[i].stuck = t >= 1;
+            }
+            if (t >= 1) {
+              if (importAnim.shellAngles) {
+                shellAng = importAnim.shellAngles.slice();
+                shellAngInit = [true, true];
+              }
+              importAnim = null;
+              state = "settled";
+              setSealed(true);
+              castBtn.disabled = true;
+              traceBtn.disabled = false;
+              resetBtn.disabled = false;
+              setStatus("Client cast mirrored exactly. Hit REC, then “Show my reading” to retrace and open your notes.", false);
+            }
+          }
+          _frame();
+        };
+
         coilAt(CX, CY);
         requestAnimationFrame(frame);
       })();
@@ -1960,7 +2025,7 @@
           });
         });
         function applyBrightness() {
-          var b = brightnessEl ? Number(brightnessEl.value) : 1.35;
+          var b = brightnessEl ? Number(brightnessEl.value) : 1.65;
           if (edVideo) edVideo.style.filter = "brightness(" + b + ") contrast(1.05)";
           return b;
         }
@@ -2011,7 +2076,7 @@
             edVideo.pause(); if (edMusic) edMusic.pause();
           }
         });
-        if (edExport) edExport.addEventListener("click", function () {
+        if (edExport) edExport.addEventListener("click", async function () {
           if (exporting) return;
           if (!edVideo || !edVideo.src) { edSetStatus("Load a video first."); return; }
           if (!window.MediaRecorder) { edSetStatus("Export is not supported in this browser."); return; }
@@ -2031,7 +2096,21 @@
             actx = new (window.AudioContext || window.webkitAudioContext)();
             var dest = actx.createMediaStreamDestination();
             var added = false;
-            [[edVideo, Number(voiceVol.value)], [edMusic, Number(musicVol.value)]].forEach(function (pair) {
+            /* Background track decoded directly so it cannot cut out after a few seconds. */
+            if (edMusic && edMusic.src) {
+              try {
+                var musicBuf = await (await fetch(edMusic.src)).arrayBuffer();
+                var decoded = await actx.decodeAudioData(musicBuf);
+                var msrc = actx.createBufferSource();
+                msrc.buffer = decoded; msrc.loop = true;
+                var mgain = actx.createGain(); mgain.gain.value = Number(musicVol.value);
+                msrc.connect(mgain); mgain.connect(dest);
+                msrc.start(actx.currentTime + 0.05);
+                added = true;
+                window.__lorMusicSource = msrc;
+              } catch (e) { /* fall through to element capture below */ }
+            }
+            [[edVideo, Number(voiceVol.value)]].forEach(function (pair) {
               var el = pair[0];
               if (!el || !el.src || !el.captureStream) return;
               var ms = el.captureStream();
@@ -2051,13 +2130,16 @@
             var type = rec.mimeType || "video/webm";
             var ext = type.indexOf("mp4") !== -1 ? "mp4" : "webm";
             download(new Blob(out, { type: type }), "lor-caster-edited_" + stamp() + "." + ext);
+            if (window.__lorMusicSource) { try { window.__lorMusicSource.stop(); } catch (e) {} window.__lorMusicSource = null; }
             exporting = false; edExport.disabled = false; edPreview.disabled = false;
             if (actx) { try { actx.close(); } catch (e) {} }
             edSetStatus("Exported. Your edited reading saved to your device.");
           };
           edVideo.pause(); if (edMusic) edMusic.pause();
           edVideo.currentTime = start;
+          var begun = false;
           var begin = function () {
+            if (begun) return; begun = true;
             edVideo.removeEventListener("seeked", begin);
             rec.start(500);
             if (edMusic && edMusic.src) { edMusic.currentTime = 0; edMusic.play().catch(function () {}); }
@@ -2100,7 +2182,31 @@
         });
       })();
     </script>
-  <script>
+    <script>
+      /* Client cast PDF upload: extract embedded LOR payload, mirror the throw. */
+      (function () {
+        var btn = document.getElementById("clientCastBtn");
+        var file = document.getElementById("clientCastFile");
+        if (!btn || !file) return;
+        btn.addEventListener("click", function () { file.click(); });
+        file.addEventListener("change", function () {
+          var f = file.files && file.files[0];
+          if (!f) return;
+          f.arrayBuffer().then(function (buf) {
+            var text = new TextDecoder("latin1").decode(new Uint8Array(buf));
+            var m = text.match(/LORCAST1:([A-Za-z0-9+/=\s]+?):ENDLORCAST/);
+            if (!m) throw new Error("No LOR cast data found in this PDF. Ask the client to download their cast from the beta mat and send that file.");
+            var json = decodeURIComponent(escape(atob(m[1].replace(/\s+/g, ""))));
+            var payload = JSON.parse(json);
+            window.LORCast.importPayload(payload);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }).catch(function (err) {
+            alert(err && err.message ? err.message : "Could not read that cast PDF.");
+          }).finally(function () { file.value = ""; });
+        });
+      })();
+    </script>
+    <script>
       /* Installable app (PWA): offline cache + install prompt. */
       (function () {
         if ("serviceWorker" in navigator) {

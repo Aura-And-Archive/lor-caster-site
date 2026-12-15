@@ -1,9 +1,12 @@
-/* LOR Caster offline cache: app shell + built-in track. */
-var CACHE = "lor-caster-v1";
+/* LOR Caster offline cache: app shell + built-in track.
+   Page loads are network-first so a fresh deploy shows up right away
+   when online; the cached copy takes over offline (nature mode).
+   Static assets are cache-first with a background refresh. */
+var CACHE = "lor-caster-v2";
 var CORE = [
   "./", "./index.html", "./manifest.webmanifest",
   "./lor-caster-logo-transparent.png", "./icon-192.png", "./icon-512.png",
-  "./giggles-in-the-graveyard.mp3"
+  "./og-card.png", "./giggles-in-the-graveyard.mp3"
 ];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); })
@@ -16,6 +19,23 @@ self.addEventListener("activate", function (e) {
 });
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
+  var isPage = e.request.mode === "navigate" ||
+    /\/(index\.html)?(\?.*)?$/.test(new URL(e.request.url).pathname);
+  if (isPage) {
+    /* Network-first: newest deploy wins online, cache serves offline. */
+    e.respondWith(
+      fetch(e.request).then(function (res) {
+        if (res && res.ok) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put("./index.html", copy); });
+        }
+        return res;
+      }).catch(function () {
+        return caches.match("./index.html", { ignoreSearch: true });
+      })
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
       var net = fetch(e.request).then(function (res) {
