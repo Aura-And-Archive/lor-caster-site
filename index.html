@@ -562,7 +562,7 @@
                 <button type="button" class="lor-editor-close" id="lorEditorClose" aria-label="Close editor">✕</button>
               </div>
               <video id="lorEditorVideo" controls playsinline></video>
-              <audio id="lorEditorMusic" loop preload="auto"></audio>
+              <audio id="lorEditorMusic" loop preload="auto" controls style="width:100%;margin-top:0.6rem;"></audio>
               <div class="lor-editor-grid">
                 <div class="lor-editor-field">
                   <label for="lorEditorVideoFile">Video</label>
@@ -588,7 +588,7 @@
                 </div>
                 <div class="lor-editor-field">
                   <label for="lorMusicVol">Background volume</label>
-                  <input type="range" id="lorMusicVol" min="0" max="1" step="0.01" value="0.25" />
+                  <input type="range" id="lorMusicVol" min="0" max="1" step="0.01" value="0.5" />
                 </div>
               </div>
               <div class="lor-editor-actions">
@@ -598,6 +598,7 @@
               <div class="lor-editor-status" id="lorEditorStatus"></div>
             </div>
           </div>
+          <button type="button" class="icon-pill" id="editorTopBtn" title="Open the LOR video editor">🎬 <span>Editor</span></button>
           <button type="button" class="icon-pill" id="loupeToggle" aria-pressed="false" title="Toggle 2.2x magnifying glass over the mat">
             <span>🔍</span> <span id="loupeLabel">Magnifier Off</span>
           </button>
@@ -1807,6 +1808,52 @@
 
         /* ---- LOR™ Video Editor: trim + background audio + export, on-device ---- */
         function edSetStatus(t) { if (edStatus) edStatus.textContent = t; }
+        /* Remember the background track + volumes on this device, so the
+           daily workflow is record -> export, with no file-picking.
+           The track file itself is kept in IndexedDB (localStorage is too
+           small for audio); volumes go in localStorage. Nothing uploads. */
+        function edDb(cb) {
+          try {
+            var req = indexedDB.open("lor-editor", 1);
+            req.onupgradeneeded = function () { req.result.createObjectStore("files"); };
+            req.onsuccess = function () { cb(req.result); };
+            req.onerror = function () { cb(null); };
+          } catch (e) { cb(null); }
+        }
+        function edRememberMusic(f) {
+          edDb(function (db) {
+            if (!db) return;
+            try { db.transaction("files", "readwrite").objectStore("files").put(f, "music"); } catch (e) {}
+          });
+        }
+        function edRestoreMusic() {
+          if (!edMusic || edMusic.src) return;
+          edDb(function (db) {
+            if (!db || edMusic.src) return;
+            try {
+              var get = db.transaction("files", "readonly").objectStore("files").get("music");
+              get.onsuccess = function () {
+                var f = get.result;
+                if (!f || edMusic.src) return;
+                if (edMusicUrl) URL.revokeObjectURL(edMusicUrl);
+                edMusicUrl = URL.createObjectURL(f);
+                edMusic.muted = false;
+                edMusic.src = edMusicUrl;
+                edMusic.load();
+                applyVolumes();
+                if (edMusicName) edMusicName.textContent = (f.name || "Background audio") + " (remembered)";
+                edSetStatus("Background audio remembered: " + (f.name || "your track") + " — set the trim, preview, then export. Pick a different file anytime to replace it.");
+              };
+            } catch (e) {}
+          });
+        }
+        /* Restore saved volumes once, at startup. */
+        try {
+          var savedVoice = localStorage.getItem("lor-editor-voice-vol");
+          var savedMusic = localStorage.getItem("lor-editor-music-vol");
+          if (savedVoice !== null && voiceVol) voiceVol.value = savedVoice;
+          if (savedMusic !== null && musicVol) musicVol.value = savedMusic;
+        } catch (e) {}
         function openEditor(blob, name) {
           if (!edBackdrop || !edVideo) return;
           if (blob) {
@@ -1816,8 +1863,9 @@
             if (edVideoName) edVideoName.textContent = name || "Recording preloaded.";
           }
           edBackdrop.classList.add("open");
-          edSetStatus(blob ? "Recording preloaded. Add your background audio, set the trim, preview, then export."
-                           : "Choose a video, add background audio, preview, then export.");
+          edSetStatus(blob ? "Recording preloaded. Set the trim, preview, then export."
+                           : "Choose a video, preview, then export.");
+          edRestoreMusic();
         }
         function closeEditor() {
           if (exporting) return;
@@ -1828,6 +1876,8 @@
         if (editorBtn) editorBtn.addEventListener("click", function () {
           recMenu.classList.remove("open"); openEditor(null);
         });
+        var editorTopBtn = document.getElementById("editorTopBtn");
+        if (editorTopBtn) editorTopBtn.addEventListener("click", function () { openEditor(null); });
         if (edClose) edClose.addEventListener("click", closeEditor);
         if (edBackdrop) edBackdrop.addEventListener("click", function (e) {
           if (e.target === edBackdrop) closeEditor();
@@ -1845,6 +1895,7 @@
           edMusic.src = edMusicUrl;
           edMusic.load();
           if (edMusicName) edMusicName.textContent = f.name;
+          edRememberMusic(f);
           edSetStatus("Loading background audio: " + f.name + "…");
           edMusic.oncanplay = function () {
             edSetStatus("Background audio ready: " + f.name + " — press Preview with audio.");
@@ -1857,11 +1908,28 @@
           if (trimStartVal) trimStartVal.textContent = Number(trimStart.value).toFixed(1) + "s";
           if (trimEndVal) trimEndVal.textContent = Number(trimEnd.value).toFixed(1) + "s";
         }
-        if (edVideo) edVideo.addEventListener("loadedmetadata", function () {
-          var d = isFinite(edVideo.duration) ? edVideo.duration : 0;
+        function edSetTrimRange(d) {
           trimStart.max = d; trimEnd.max = d;
           trimStart.value = 0; trimEnd.value = d;
           syncTrimLabels();
+        }
+        if (edVideo) edVideo.addEventListener("loadedmetadata", function () {
+          if (isFinite(edVideo.duration) && edVideo.duration > 0) {
+            edSetTrimRange(edVideo.duration);
+          } else {
+            /* Recorded files often report Infinity until seeked. */
+            edSetStatus("Reading recording length…");
+            var onDur = function () {
+              if (isFinite(edVideo.duration) && edVideo.duration > 0) {
+                edVideo.removeEventListener("durationchange", onDur);
+                edSetTrimRange(edVideo.duration);
+                try { edVideo.currentTime = 0; } catch (e) {}
+                edSetStatus("Recording ready. Set the trim, preview, then export.");
+              }
+            };
+            edVideo.addEventListener("durationchange", onDur);
+            try { edVideo.currentTime = 1e10; } catch (e) { onDur(); }
+          }
         });
         [trimStart, trimEnd].forEach(function (el) {
           if (!el) return;
@@ -1879,7 +1947,14 @@
           if (edMusic) edMusic.volume = Number(musicVol.value);
         }
         [voiceVol, musicVol].forEach(function (el) {
-          if (el) el.addEventListener("input", applyVolumes);
+          if (!el) return;
+          el.addEventListener("input", function () {
+            applyVolumes();
+            try {
+              localStorage.setItem("lor-editor-voice-vol", voiceVol.value);
+              localStorage.setItem("lor-editor-music-vol", musicVol.value);
+            } catch (e) {}
+          });
         });
         if (edPreview) edPreview.addEventListener("click", function () {
           if (!edVideo || !edVideo.src) { edSetStatus("Load a video first."); return; }
@@ -1887,17 +1962,29 @@
           edVideo.currentTime = Number(trimStart.value) || 0;
           if (edMusic && edMusic.src) {
             edMusic.muted = false;
+            edMusic.volume = Math.max(0.05, Number(musicVol.value));
             try { edMusic.currentTime = 0; } catch (e) {}
-            edMusic.play().catch(function () {
-              edSetStatus("Background audio would not play in this browser — try the MP3 version of the track.");
+            var mp = edMusic.play();
+            if (mp && mp.catch) mp.catch(function (err) {
+              edSetStatus("Background audio blocked: " + (err && err.name ? err.name : "play failed") +
+                          " — tap play on the audio bar under the video, then Preview again.");
             });
+            setTimeout(function () {
+              if (edMusic.paused) {
+                edSetStatus("Background audio is paused. Tap play on the audio bar under the video to test it, then Preview.");
+              }
+            }, 900);
+          } else {
+            edSetStatus("No background audio loaded yet — choose the track first, then Preview.");
           }
           edVideo.play().catch(function () {});
           edSetStatus("Previewing trimmed section with background audio…");
         });
         if (edVideo) edVideo.addEventListener("timeupdate", function () {
           if (exporting) return;
-          if (edVideo.currentTime >= Number(trimEnd.value) && Number(trimEnd.value) > 0) {
+          if (Number(trimEnd.value) > Number(trimStart.value) + 0.5 &&
+              edVideo.currentTime > Number(trimStart.value) + 0.3 &&
+              edVideo.currentTime >= Number(trimEnd.value)) {
             edVideo.pause(); if (edMusic) edMusic.pause();
           }
         });
