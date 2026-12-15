@@ -147,7 +147,7 @@
         background: var(--gold-soft);
       }
 
-      input[type="text"], textarea {
+      input[type="text"], textarea, select {
         width: 100%;
         font: inherit;
         font-size: 1rem;
@@ -159,13 +159,14 @@
         transition: border-color 0.18s ease, box-shadow 0.18s ease;
       }
       input[type="text"] { min-height: 46px; }
+      select { min-height: 40px; padding: 0.45rem 0.75rem; font-size: 0.88rem; }
       textarea {
         min-height: 230px;
         resize: vertical;
         line-height: 1.65;
       }
       input[type="text"]::placeholder, textarea::placeholder { color: var(--ink-muted); }
-      input[type="text"]:focus, textarea:focus {
+      input[type="text"]:focus, textarea:focus, select:focus {
         outline: none;
         border-color: var(--gold);
         box-shadow: 0 0 0 3px var(--gold-soft);
@@ -229,7 +230,7 @@
       @keyframes recPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
       .rec-menu {
         position: absolute; left: 0; right: auto; top: calc(100% + 8px); z-index: 60;
-        min-width: 230px; max-width: calc(100vw - 2rem); padding: 0.45rem;
+        min-width: 245px; max-width: calc(100vw - 2rem); padding: 0.45rem;
         background: #17101f; border: 1px solid var(--line-strong);
         border-radius: 14px; box-shadow: 0 18px 44px rgba(0,0,0,0.55);
         display: none;
@@ -544,25 +545,25 @@
               <span class="rec-dot" aria-hidden="true"></span> <span id="recLabel">REC</span>
             </button>
             <div class="rec-menu" id="recMenu" role="menu" aria-label="Recording options">
-              <button type="button" id="recStartBtn" role="menuitem">🔴 Start screen recording</button>
+              <button type="button" id="recStartBtn" role="menuitem">🔴 Start HD screen recording</button>
               <button type="button" id="recStopBtn" role="menuitem" disabled>⏹ Stop &amp; save recording</button>
               <button type="button" id="recShotBtn" role="menuitem">📸 Screenshot this reading</button>
               <button type="button" id="recEditorBtn" role="menuitem">🎬 Open LOR video editor</button>
-              <div class="rec-note" id="recNote">Recording captures the tab/window you choose, plus your microphone if you allow it. Files save to your device. Hotkeys: Alt+R record/stop · Alt+S screenshot.</div>
+              <div class="rec-note" id="recNote">Captures at native Full HD / Retina resolution (28 Mbps). Choose "This Tab" for sharpest text. Hotkeys: Alt+R record/stop · Alt+S screenshot.</div>
             </div>
           </div>
           <div class="rec-float" id="recFloat" aria-live="polite">
             <span class="rec-dot" aria-hidden="true"></span>
             <span id="recFloatTime">REC 00:00</span>
             <button type="button" class="rec-float-shot" id="recFloatShot" title="Screenshot (Alt+S)">📸</button>
-            <button type="button" id="recFloatStop" title="Stop and save (Alt+R)">⏹ STOP</button>
+            <button type="button" class="rec-float-stop" id="recFloatStop" title="Stop and save (Alt+R)">⏹ STOP</button>
           </div>
           <div class="lor-editor-backdrop" id="lorEditorBackdrop" role="dialog" aria-modal="true" aria-label="LOR video editor">
             <div class="lor-editor">
               <div class="lor-editor-head">
                 <div>
                   <h2>LOR™ Video Editor</h2>
-                  <p>Trim your reading, lay your background audio, export.</p>
+                  <p>Trim your reading, mix background audio, and export in full HD.</p>
                 </div>
                 <button type="button" class="lor-editor-close" id="lorEditorClose" aria-label="Close editor">✕</button>
               </div>
@@ -592,18 +593,25 @@
                   <input type="range" id="lorVoiceVol" min="0" max="1" step="0.01" value="1" />
                 </div>
                 <div class="lor-editor-field">
-                  <label for="lorBrightness">Export brightness</label>
-                  <input type="range" id="lorBrightness" min="0.8" max="2.2" step="0.01" value="1.65" />
-                  <div class="val">Raised by default: browser exports render dark.</div>
-                </div>
-                <div class="lor-editor-field">
                   <label for="lorMusicVol">Background volume</label>
                   <input type="range" id="lorMusicVol" min="0" max="1" step="0.01" value="0.5" />
+                </div>
+                <div class="lor-editor-field">
+                  <label for="lorBrightness">Exposure / Brightness <span class="val" id="lorBrightnessVal">1.05x</span></label>
+                  <input type="range" id="lorBrightness" min="0.85" max="1.6" step="0.01" value="1.05" />
+                  <div class="val">1.00–1.08 keeps obsidian blacks rich without grey wash.</div>
+                </div>
+                <div class="lor-editor-field">
+                  <label for="lorExportQuality">Export Quality</label>
+                  <select id="lorExportQuality">
+                    <option value="28000000" selected>Master HD (28 Mbps · Sharpest)</option>
+                    <option value="18000000">Social High (18 Mbps · Balanced)</option>
+                  </select>
                 </div>
               </div>
               <div class="lor-editor-actions">
                 <button type="button" id="lorEditorPreview">▶ Preview with audio</button>
-                <button type="button" class="primary" id="lorEditorExport">⬇ Export edited video</button>
+                <button type="button" class="primary" id="lorEditorExport">⬇ Export HD video</button>
               </div>
               <div class="lor-editor-status" id="lorEditorStatus"></div>
             </div>
@@ -658,7 +666,7 @@
         <section class="reading" aria-label="Live Reader Console" aria-live="polite">
           <div class="reading-empty" id="readingEmpty">
             <h2>Click "Show My Reading" To Begin</h2>
-            <p>Cast your cord and tap “Show my reading” to activate line path retrace, live note console will loadautomatically.</p>
+            <p>Cast your cord and tap “Show my reading” to activate line path retrace, live note console will load automatically.</p>
           </div>
           <div id="readingOut"></div>
         </section>
@@ -1026,7 +1034,6 @@
           return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
         }
 
-
         /* ---------- LOR Arithmancy (practitioner number layer) ---------- */
         function lorReduceMaster(n) {
           n = Math.abs(Math.round(n));
@@ -1074,8 +1081,6 @@
           return ((o1 > 0) !== (o2 > 0)) && ((o3 > 0) !== (o4 > 0));
         }
         function lorMeasureCast() {
-
-
           var lobeDist = R * 0.40, lobeRad = R * 0.545;
           var touched = LOBES.map(function () { return false; });
           var centreTouched = false;
@@ -1664,7 +1669,7 @@
       })();
     </script>
     <script>
-      /* LOR™ Caster REC workstation: screen recording + screenshots.
+      /* LOR™ Caster REC workstation: High-DPI screen recording + screenshots + HD exporter.
          Browser-native only (getDisplayMedia + MediaRecorder); no uploads. */
       (function () {
         "use strict";
@@ -1694,6 +1699,8 @@
         var voiceVol = document.getElementById("lorVoiceVol");
         var musicVol = document.getElementById("lorMusicVol");
         var brightnessEl = document.getElementById("lorBrightness");
+        var brightnessVal = document.getElementById("lorBrightnessVal");
+        var exportQualityEl = document.getElementById("lorExportQuality");
         var edPreview = document.getElementById("lorEditorPreview");
         var edExport = document.getElementById("lorEditorExport");
         var edStatus = document.getElementById("lorEditorStatus");
@@ -1750,16 +1757,32 @@
           }
         });
 
-        function pickMime() {
-          /* MP4 (H.264/AAC) first: it uploads straight to Instagram/TikTok.
-             WebM is the fallback for browsers that cannot record MP4. */
-          var cands = ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4;codecs=avc1,mp4a",
-                       "video/mp4", "video/webm;codecs=vp9,opus",
-                       "video/webm;codecs=vp8,opus", "video/webm"];
+        function pickMime(preferWebmVp9) {
+          /* VP9/H.264 High Profile options for sharp text rendering without VGA blockiness. */
+          var cands = preferWebmVp9
+            ? ["video/webm;codecs=vp9,opus", "video/mp4;codecs=avc1.640028,mp4a.40.2",
+               "video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp8,opus", "video/webm"]
+            : ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4;codecs=avc1,mp4a.40.2",
+               "video/mp4;codecs=avc1,mp4a", "video/mp4",
+               "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
           for (var i = 0; i < cands.length; i++) {
             if (window.MediaRecorder && MediaRecorder.isTypeSupported(cands[i])) return cands[i];
           }
           return "";
+        }
+
+        function createHighBitrateRecorder(stream, bitrate, preferWebmVp9) {
+          var mime = pickMime(preferWebmVp9);
+          var opts = {
+            videoBitsPerSecond: bitrate,
+            bitsPerSecond: bitrate + 192000
+          };
+          if (mime) opts.mimeType = mime;
+          try {
+            return new MediaRecorder(stream, opts);
+          } catch (e) {
+            return mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+          }
         }
 
         startBtn.addEventListener("click", function () {
@@ -1768,8 +1791,17 @@
             return;
           }
           setNote("Choose this tab (recommended), a window, or your screen…");
+          var dpr = Math.min(2, window.devicePixelRatio || 1);
+          var targetW = Math.round((window.screen.width || 1920) * dpr);
+          var targetH = Math.round((window.screen.height || 1080) * dpr);
+
           navigator.mediaDevices.getDisplayMedia({
-            video: { displaySurface: "browser", frameRate: 30 },
+            video: {
+              displaySurface: "browser",
+              width: { ideal: Math.max(1920, targetW), max: 3840 },
+              height: { ideal: Math.max(1080, targetH), max: 2160 },
+              frameRate: { ideal: 30, max: 60 }
+            },
             audio: true,
             preferCurrentTab: true,
             selfBrowserSurface: "include",
@@ -1777,8 +1809,16 @@
             systemAudio: "include"
           }).then(function (disp) {
             displayStream = disp;
+            var vTrack = displayStream.getVideoTracks()[0];
+            if (vTrack && vTrack.applyConstraints) {
+              vTrack.applyConstraints({
+                width: { ideal: Math.max(1920, targetW) },
+                height: { ideal: Math.max(1080, targetH) },
+                frameRate: { ideal: 30 }
+              }).catch(function () {});
+            }
             return navigator.mediaDevices.getUserMedia({
-              audio: { echoCancellation: true, noiseSuppression: true }
+              audio: { echoCancellation: true, noiseSuppression: true, sampleRate: 48000 }
             }).then(function (mic) { micStream = mic; })
               .catch(function () { micStream = null; });
           }).then(function () {
@@ -1786,7 +1826,7 @@
             var dispAudio = displayStream.getAudioTracks();
             var micAudio = micStream ? micStream.getAudioTracks() : [];
             if (dispAudio.length && micAudio.length && window.AudioContext) {
-              audioCtx = new AudioContext();
+              audioCtx = new AudioContext({ sampleRate: 48000 });
               var dest = audioCtx.createMediaStreamDestination();
               audioCtx.createMediaStreamSource(new MediaStream(dispAudio)).connect(dest);
               audioCtx.createMediaStreamSource(new MediaStream(micAudio)).connect(dest);
@@ -1796,9 +1836,7 @@
             } else if (dispAudio.length) {
               tracks = tracks.concat(dispAudio);
             }
-            var mime = pickMime();
-            recorder = new MediaRecorder(new MediaStream(tracks),
-              mime ? { mimeType: mime, videoBitsPerSecond: 16000000 } : undefined);
+            recorder = createHighBitrateRecorder(new MediaStream(tracks), 28000000, false);
             chunks = [];
             recorder.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
             recorder.onstop = function () {
@@ -1811,16 +1849,16 @@
               }
               chunks = []; recorder = null;
               cleanupStreams(); setRecordingUI(false);
-              setNote("Recording saved to your device. Ready for the next reading.");
+              setNote("HD recording saved to your device. Ready for the next reading.");
             };
             displayStream.getVideoTracks()[0].addEventListener("ended", function () {
               if (recorder && recorder.state !== "inactive") recorder.stop();
             });
-            recorder.start(1000);
+            recorder.start(500);
             startedAt = Date.now(); setRecordingUI(true); tick();
             timer = setInterval(tick, 500);
-            setNote(micStream ? "Recording screen + microphone. Tap REC → Stop & save when done."
-                              : "Recording screen (no microphone). Tap REC → Stop & save when done.");
+            setNote(micStream ? "Recording HD screen + microphone (28 Mbps). Tap REC → Stop & save when done."
+                              : "Recording HD screen (no microphone). Tap REC → Stop & save when done.");
             recMenu.classList.remove("open");
           }).catch(function () {
             cleanupStreams();
@@ -1841,7 +1879,10 @@
               setTimeout(function () {
                 var c = document.createElement("canvas");
                 c.width = v.videoWidth; c.height = v.videoHeight;
-                c.getContext("2d").drawImage(v, 0, 0);
+                var cx = c.getContext("2d");
+                cx.imageSmoothingEnabled = true;
+                cx.imageSmoothingQuality = "high";
+                cx.drawImage(v, 0, 0);
                 c.toBlob(function (b) { done(b); }, "image/png");
               }, 300);
             }).catch(function () { done(null); });
@@ -1869,7 +1910,7 @@
           if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { matFallback(); return; }
           setNote("Choose this tab to screenshot the full reading…");
           navigator.mediaDevices.getDisplayMedia({
-            video: { displaySurface: "browser" }, audio: false,
+            video: { displaySurface: "browser", width: { ideal: 2560 }, height: { ideal: 1440 } }, audio: false,
             preferCurrentTab: true, selfBrowserSurface: "include",
             surfaceSwitching: "include"
           })
@@ -1883,12 +1924,8 @@
             .catch(function () { matFallback(); });
         });
 
-        /* ---- LOR™ Video Editor: trim + background audio + export, on-device ---- */
+        /* ---- LOR™ Video Editor: trim + background audio + HD export, on-device ---- */
         function edSetStatus(t) { if (edStatus) edStatus.textContent = t; }
-        /* Remember the background track + volumes on this device, so the
-           daily workflow is record -> export, with no file-picking.
-           The track file itself is kept in IndexedDB (localStorage is too
-           small for audio); volumes go in localStorage. Nothing uploads. */
         function edDb(cb) {
           try {
             var req = indexedDB.open("lor-editor", 1);
@@ -1919,12 +1956,11 @@
                 edMusic.load();
                 applyVolumes();
                 if (edMusicName) edMusicName.textContent = (f.name || "Background audio") + " (remembered)";
-                edSetStatus("Background audio remembered: " + (f.name || "your track") + " — set the trim, preview, then export. Pick a different file anytime to replace it.");
+                edSetStatus("Background audio remembered: " + (f.name || "your track") + " — set the trim, preview, then export.");
               };
             } catch (e) {}
           });
         }
-        /* Restore saved volumes once, at startup. */
         try {
           var savedVoice = localStorage.getItem("lor-editor-voice-vol");
           var savedMusic = localStorage.getItem("lor-editor-music-vol");
@@ -1940,12 +1976,12 @@
             if (edVideoName) edVideoName.textContent = name || "Recording preloaded.";
           }
           edBackdrop.classList.add("open");
-          if (typeof applyBrightness === "function") applyBrightness();
+          applyBrightness();
           if (edMusic && !edMusic.src) {
             edMusic.src = "giggles-in-the-graveyard.mp3";
             if (edMusicName) edMusicName.textContent = "Giggles in the Graveyard (built in)";
           }
-          edSetStatus(blob ? "Recording preloaded. Set the trim, preview, then export."
+          edSetStatus(blob ? "HD recording preloaded. Set the trim, preview, then export."
                            : "Choose a video, preview, then export.");
           edRestoreMusic();
         }
@@ -1996,17 +2032,21 @@
           syncTrimLabels();
         }
         if (edVideo) edVideo.addEventListener("loadedmetadata", function () {
+          var resInfo = (edVideo.videoWidth && edVideo.videoHeight)
+            ? " (" + edVideo.videoWidth + "×" + edVideo.videoHeight + ")" : "";
+          if (edVideoName && resInfo && edVideoName.textContent.indexOf("×") === -1) {
+            edVideoName.textContent += resInfo;
+          }
           if (isFinite(edVideo.duration) && edVideo.duration > 0) {
             edSetTrimRange(edVideo.duration);
           } else {
-            /* Recorded files often report Infinity until seeked. */
             edSetStatus("Reading recording length…");
             var onDur = function () {
               if (isFinite(edVideo.duration) && edVideo.duration > 0) {
                 edVideo.removeEventListener("durationchange", onDur);
                 edSetTrimRange(edVideo.duration);
                 try { edVideo.currentTime = 0; } catch (e) {}
-                edSetStatus("Recording ready. Set the trim, preview, then export.");
+                edSetStatus("Recording ready" + resInfo + ". Set the trim, preview, then export.");
               }
             };
             edVideo.addEventListener("durationchange", onDur);
@@ -2025,8 +2065,9 @@
           });
         });
         function applyBrightness() {
-          var b = brightnessEl ? Number(brightnessEl.value) : 1.65;
-          if (edVideo) edVideo.style.filter = "brightness(" + b + ") contrast(1.05)";
+          var b = brightnessEl ? Number(brightnessEl.value) : 1.05;
+          if (brightnessVal) brightnessVal.textContent = b.toFixed(2) + "x";
+          if (edVideo) edVideo.style.filter = b === 1 ? "none" : "brightness(" + b + ") contrast(1.03)";
           return b;
         }
         if (brightnessEl) brightnessEl.addEventListener("input", applyBrightness);
@@ -2084,19 +2125,30 @@
           applyVolumes();
           var start = Number(trimStart.value) || 0;
           var end = Number(trimEnd.value) || edVideo.duration || 0;
+          var targetBitrate = exportQualityEl ? Number(exportQualityEl.value) : 28000000;
+
+          /* Preserve full native resolution up to 4K (3840px) with even dimensions for H.264/VP9 */
+          var vw = edVideo.videoWidth || 1920, vh = edVideo.videoHeight || 1080;
+          var maxDim = 3840;
+          var scale = Math.min(1, maxDim / Math.max(vw, vh));
+          var outW = Math.max(2, Math.round(vw * scale / 2) * 2);
+          var outH = Math.max(2, Math.round(vh * scale / 2) * 2);
+
           var canvas = document.createElement("canvas");
-          var vw = edVideo.videoWidth || 1280, vh = edVideo.videoHeight || 720;
-          var scale = Math.min(1, 1920 / Math.max(vw, vh));
-          canvas.width = Math.round(vw * scale / 2) * 2;
-          canvas.height = Math.round(vh * scale / 2) * 2;
-          var cx = canvas.getContext("2d");
+          canvas.width = outW;
+          canvas.height = outH;
+          var cx = canvas.getContext("2d", { alpha: false, desynchronized: false });
+          cx.imageSmoothingEnabled = true;
+          cx.imageSmoothingQuality = "high";
+
+          /* Capture at 60fps stream ceiling with manual frame pacing so every video frame renders crisply */
           var stream = canvas.captureStream(30);
+          var videoTrack = stream.getVideoTracks()[0];
           var actx = null;
           try {
-            actx = new (window.AudioContext || window.webkitAudioContext)();
+            actx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 48000 });
             var dest = actx.createMediaStreamDestination();
             var added = false;
-            /* Background track decoded directly so it cannot cut out after a few seconds. */
             if (edMusic && edMusic.src) {
               try {
                 var musicBuf = await (await fetch(edMusic.src)).arrayBuffer();
@@ -2108,7 +2160,7 @@
                 msrc.start(actx.currentTime + 0.05);
                 added = true;
                 window.__lorMusicSource = msrc;
-              } catch (e) { /* fall through to element capture below */ }
+              } catch (e) {}
             }
             [[edVideo, Number(voiceVol.value)]].forEach(function (pair) {
               var el = pair[0];
@@ -2120,61 +2172,76 @@
               srcNode.connect(gain); gain.connect(dest); added = true;
             });
             if (added) dest.stream.getAudioTracks().forEach(function (t) { stream.addTrack(t); });
-          } catch (e) { /* video-only export */ }
-          var mime = pickMime();
-          var rec = new MediaRecorder(stream,
-            mime ? { mimeType: mime, videoBitsPerSecond: 16000000 } : undefined);
+          } catch (e) {}
+
+          var rec = createHighBitrateRecorder(stream, targetBitrate, false);
           var out = [];
           rec.ondataavailable = function (e) { if (e.data && e.data.size) out.push(e.data); };
           rec.onstop = function () {
             var type = rec.mimeType || "video/webm";
             var ext = type.indexOf("mp4") !== -1 ? "mp4" : "webm";
-            download(new Blob(out, { type: type }), "lor-caster-edited_" + stamp() + "." + ext);
+            download(new Blob(out, { type: type }), "lor-caster-edited-HD_" + stamp() + "." + ext);
             if (window.__lorMusicSource) { try { window.__lorMusicSource.stop(); } catch (e) {} window.__lorMusicSource = null; }
             exporting = false; edExport.disabled = false; edPreview.disabled = false;
             if (actx) { try { actx.close(); } catch (e) {} }
-            edSetStatus("Exported. Your edited reading saved to your device.");
+            edSetStatus("Exported at " + outW + "×" + outH + " (" + Math.round(targetBitrate / 1000000) + " Mbps). Saved to your device.");
           };
+
           edVideo.pause(); if (edMusic) edMusic.pause();
           edVideo.currentTime = start;
           var begun = false;
           var begin = function () {
             if (begun) return; begun = true;
             edVideo.removeEventListener("seeked", begin);
-            rec.start(500);
+            /* Prime first frame before starting recorder so frame 0 isn't blank/blurry */
+            var b = applyBrightness();
+            cx.filter = b === 1 ? "none" : "brightness(" + b + ") contrast(1.03)";
+            cx.drawImage(edVideo, 0, 0, outW, outH);
+            cx.filter = "none";
+
+            rec.start(250);
             if (edMusic && edMusic.src) { edMusic.currentTime = 0; edMusic.play().catch(function () {}); }
             edVideo.play().catch(function () {});
             var exportDur = Math.max(0.5, end - start);
             var exportT0 = performance.now();
-            edSetStatus("Exporting in real time (" + exportDur.toFixed(1) + "s)… keep this tab open.");
-            (function draw() {
+            edSetStatus("Exporting " + outW + "×" + outH + " HD (" + exportDur.toFixed(1) + "s)… keep this tab visible.");
+
+            function renderFrame() {
               if (!exporting) return;
-              cx.filter = "brightness(" + applyBrightness() + ") contrast(1.05)";
-              cx.drawImage(edVideo, 0, 0, canvas.width, canvas.height);
+              var curB = applyBrightness();
+              cx.filter = curB === 1 ? "none" : "brightness(" + curB + ") contrast(1.03)";
+              cx.drawImage(edVideo, 0, 0, outW, outH);
               cx.filter = "none";
-              var elapsed = (performance.now() - exportT0) / 1000;
-              if (Math.floor(elapsed) !== draw._lastSec) {
-                draw._lastSec = Math.floor(elapsed);
-                edSetStatus("Exporting… " + Math.min(exportDur, elapsed).toFixed(0) + "s / " + exportDur.toFixed(0) + "s");
+              if (videoTrack && videoTrack.requestFrame) {
+                try { videoTrack.requestFrame(); } catch (e) {}
               }
-              /* Hard wall-clock stop: recorded files can report a bogus duration
-                 and never reach "end", which hung exports indefinitely. */
-              if (edVideo.currentTime >= end || edVideo.ended || elapsed >= exportDur + 2) {
+              var elapsed = (performance.now() - exportT0) / 1000;
+              if (Math.floor(elapsed) !== renderFrame._lastSec) {
+                renderFrame._lastSec = Math.floor(elapsed);
+                edSetStatus("Exporting " + outW + "×" + outH + " HD… " + Math.min(exportDur, elapsed).toFixed(0) + "s / " + exportDur.toFixed(0) + "s");
+              }
+              if (edVideo.currentTime >= end || edVideo.ended || elapsed >= exportDur + 1.5) {
                 edVideo.pause(); if (edMusic) edMusic.pause();
                 if (rec.state !== "inactive") rec.stop();
                 return;
               }
-              requestAnimationFrame(draw);
-            })();
+              if (edVideo.requestVideoFrameCallback) {
+                edVideo.requestVideoFrameCallback(renderFrame);
+              } else {
+                requestAnimationFrame(renderFrame);
+              }
+            }
+            if (edVideo.requestVideoFrameCallback) {
+              edVideo.requestVideoFrameCallback(renderFrame);
+            } else {
+              requestAnimationFrame(renderFrame);
+            }
           };
           edVideo.addEventListener("seeked", begin);
-          /* Fallback if seeked never fires (already at start). */
           setTimeout(function () { if (exporting && rec.state === "inactive") begin(); }, 600);
         });
 
-        /* Floating controls + hotkeys: no scrolling back to the top mid-reading.
-           Alt+R toggles record/stop, Alt+S screenshots. On Android the floating
-           STOP pill stays pinned to the bottom of the screen while recording. */
+        /* Floating controls + hotkeys: Alt+R toggles record/stop, Alt+S screenshots. */
         if (recFloatStop) recFloatStop.addEventListener("click", function () { stopBtn.click(); });
         if (recFloatShot) recFloatShot.addEventListener("click", function () { shotBtn.click(); });
         document.addEventListener("keydown", function (e) {
