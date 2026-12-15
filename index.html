@@ -608,7 +608,7 @@
               <div class="lor-editor-status" id="lorEditorStatus"></div>
             </div>
           </div>
-          <button type="button" class="icon-pill" id="installAppBtn" title="Install LOR Caster as an app on this computer" hidden>⬇ <span>Install App</span></button>
+          <button type="button" class="icon-pill" id="installAppBtn" title="Install LOR Caster as an app on this computer">⬇ <span>Install App</span></button>
           <button type="button" class="icon-pill" id="editorTopBtn" title="Open the LOR video editor">🎬 <span>Editor</span></button>
           <button type="button" class="icon-pill" id="loupeToggle" aria-pressed="false" title="Toggle 2.2x magnifying glass over the mat">
             <span>🔍</span> <span id="loupeLabel">Magnifier Off</span>
@@ -2110,16 +2110,31 @@
         }
         var deferred = null;
         var btn = document.getElementById("installAppBtn");
+        var standalone = window.matchMedia("(display-mode: standalone)").matches ||
+                         window.navigator.standalone === true;
+        function markInstalled() {
+          if (btn) btn.innerHTML = "✓ <span>Installed</span>";
+        }
+        if (standalone) markInstalled();
         window.addEventListener("beforeinstallprompt", function (e) {
           e.preventDefault(); deferred = e;
-          if (btn) btn.hidden = false;
         });
         if (btn) btn.addEventListener("click", function () {
-          if (!deferred) return;
-          deferred.prompt();
-          deferred.userChoice.then(function () { deferred = null; btn.hidden = true; });
+          if (standalone) {
+            alert("LOR Caster is already installed on this computer. You are running the installed app.");
+            return;
+          }
+          if (deferred) {
+            deferred.prompt();
+            deferred.userChoice.then(function (choice) {
+              if (choice && choice.outcome === "accepted") { standalone = true; markInstalled(); }
+              deferred = null;
+            });
+            return;
+          }
+          alert("To install LOR Caster: open this site in Microsoft Edge or Chrome, then use the browser menu (⋯) → Apps → Install this site as an app. If you already installed it, launch it from your Start menu.");
         });
-        window.addEventListener("appinstalled", function () { if (btn) btn.hidden = true; });
+        window.addEventListener("appinstalled", function () { standalone = true; markInstalled(); });
       })();
     </script>
   </body>
