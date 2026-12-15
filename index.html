@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark light" />
     <link rel="icon" type="image/png" href="lor-caster-logo-transparent.png?v=3" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0c0a08" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
     <meta name="description" content="LOR™ Caster — Live Interactive Cast & Reader Console." />
     <title>LOR™ Caster — Live Reading Interface</title>
     <meta property="og:type" content="website" />
@@ -587,6 +592,11 @@
                   <input type="range" id="lorVoiceVol" min="0" max="1" step="0.01" value="1" />
                 </div>
                 <div class="lor-editor-field">
+                  <label for="lorBrightness">Export brightness</label>
+                  <input type="range" id="lorBrightness" min="0.8" max="1.8" step="0.01" value="1.35" />
+                  <div class="val">Raised by default: browser exports render dark.</div>
+                </div>
+                <div class="lor-editor-field">
                   <label for="lorMusicVol">Background volume</label>
                   <input type="range" id="lorMusicVol" min="0" max="1" step="0.01" value="0.5" />
                 </div>
@@ -598,6 +608,7 @@
               <div class="lor-editor-status" id="lorEditorStatus"></div>
             </div>
           </div>
+          <button type="button" class="icon-pill" id="installAppBtn" title="Install LOR Caster as an app on this computer" hidden>⬇ <span>Install App</span></button>
           <button type="button" class="icon-pill" id="editorTopBtn" title="Open the LOR video editor">🎬 <span>Editor</span></button>
           <button type="button" class="icon-pill" id="loupeToggle" aria-pressed="false" title="Toggle 2.2x magnifying glass over the mat">
             <span>🔍</span> <span id="loupeLabel">Magnifier Off</span>
@@ -1617,6 +1628,7 @@
         var trimEndVal = document.getElementById("lorTrimEndVal");
         var voiceVol = document.getElementById("lorVoiceVol");
         var musicVol = document.getElementById("lorMusicVol");
+        var brightnessEl = document.getElementById("lorBrightness");
         var edPreview = document.getElementById("lorEditorPreview");
         var edExport = document.getElementById("lorEditorExport");
         var edStatus = document.getElementById("lorEditorStatus");
@@ -1863,6 +1875,11 @@
             if (edVideoName) edVideoName.textContent = name || "Recording preloaded.";
           }
           edBackdrop.classList.add("open");
+          if (typeof applyBrightness === "function") applyBrightness();
+          if (edMusic && !edMusic.src) {
+            edMusic.src = "giggles-in-the-graveyard.mp3";
+            if (edMusicName) edMusicName.textContent = "Giggles in the Graveyard (built in)";
+          }
           edSetStatus(blob ? "Recording preloaded. Set the trim, preview, then export."
                            : "Choose a video, preview, then export.");
           edRestoreMusic();
@@ -1942,6 +1959,12 @@
             if (edVideo) edVideo.currentTime = Number(el.value);
           });
         });
+        function applyBrightness() {
+          var b = brightnessEl ? Number(brightnessEl.value) : 1.35;
+          if (edVideo) edVideo.style.filter = "brightness(" + b + ") contrast(1.05)";
+          return b;
+        }
+        if (brightnessEl) brightnessEl.addEventListener("input", applyBrightness);
         function applyVolumes() {
           if (edVideo) edVideo.volume = Number(voiceVol.value);
           if (edMusic) edMusic.volume = Number(musicVol.value);
@@ -2042,7 +2065,9 @@
             edSetStatus("Exporting in real time (" + Math.max(0, end - start).toFixed(1) + "s)… keep this tab open.");
             (function draw() {
               if (!exporting) return;
+              cx.filter = "brightness(" + applyBrightness() + ") contrast(1.05)";
               cx.drawImage(edVideo, 0, 0, canvas.width, canvas.height);
+              cx.filter = "none";
               if (edVideo.currentTime >= end || edVideo.ended) {
                 edVideo.pause(); if (edMusic) edMusic.pause();
                 if (rec.state !== "inactive") rec.stop();
@@ -2073,6 +2098,28 @@
             shotBtn.click();
           }
         });
+      })();
+    </script>
+  <script>
+      /* Installable app (PWA): offline cache + install prompt. */
+      (function () {
+        if ("serviceWorker" in navigator) {
+          window.addEventListener("load", function () {
+            navigator.serviceWorker.register("sw.js").catch(function () {});
+          });
+        }
+        var deferred = null;
+        var btn = document.getElementById("installAppBtn");
+        window.addEventListener("beforeinstallprompt", function (e) {
+          e.preventDefault(); deferred = e;
+          if (btn) btn.hidden = false;
+        });
+        if (btn) btn.addEventListener("click", function () {
+          if (!deferred) return;
+          deferred.prompt();
+          deferred.userChoice.then(function () { deferred = null; btn.hidden = true; });
+        });
+        window.addEventListener("appinstalled", function () { if (btn) btn.hidden = true; });
       })();
     </script>
   </body>
