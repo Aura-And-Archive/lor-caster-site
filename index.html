@@ -1798,7 +1798,7 @@
             }
             var mime = pickMime();
             recorder = new MediaRecorder(new MediaStream(tracks),
-              mime ? { mimeType: mime, videoBitsPerSecond: 6000000 } : undefined);
+              mime ? { mimeType: mime, videoBitsPerSecond: 16000000 } : undefined);
             chunks = [];
             recorder.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
             recorder.onstop = function () {
@@ -2086,7 +2086,7 @@
           var end = Number(trimEnd.value) || edVideo.duration || 0;
           var canvas = document.createElement("canvas");
           var vw = edVideo.videoWidth || 1280, vh = edVideo.videoHeight || 720;
-          var scale = Math.min(1, 1280 / Math.max(vw, vh));
+          var scale = Math.min(1, 1920 / Math.max(vw, vh));
           canvas.width = Math.round(vw * scale / 2) * 2;
           canvas.height = Math.round(vh * scale / 2) * 2;
           var cx = canvas.getContext("2d");
@@ -2123,7 +2123,7 @@
           } catch (e) { /* video-only export */ }
           var mime = pickMime();
           var rec = new MediaRecorder(stream,
-            mime ? { mimeType: mime, videoBitsPerSecond: 6000000 } : undefined);
+            mime ? { mimeType: mime, videoBitsPerSecond: 16000000 } : undefined);
           var out = [];
           rec.ondataavailable = function (e) { if (e.data && e.data.size) out.push(e.data); };
           rec.onstop = function () {
@@ -2149,23 +2149,9 @@
             edSetStatus("Exporting in real time (" + exportDur.toFixed(1) + "s)… keep this tab open.");
             (function draw() {
               if (!exporting) return;
+              cx.filter = "brightness(" + applyBrightness() + ") contrast(1.05)";
               cx.drawImage(edVideo, 0, 0, canvas.width, canvas.height);
-              /* Per-pixel gamma lift: CSS/canvas brightness alone was not
-                 enough against the export's crushed blacks. Slider 1.65 -> gamma ~0.55. */
-              try {
-                var bVal = applyBrightness();
-                var gamma = Math.max(0.35, 1.45 - bVal * 0.55);
-                if (!draw._lut || draw._gamma !== gamma) {
-                  draw._gamma = gamma; draw._lut = new Uint8ClampedArray(256);
-                  for (var li = 0; li < 256; li++) draw._lut[li] = 255 * Math.pow(li / 255, gamma);
-                }
-                var frameData = cx.getImageData(0, 0, canvas.width, canvas.height);
-                var px = frameData.data, lut = draw._lut;
-                for (var pi = 0; pi < px.length; pi += 4) {
-                  px[pi] = lut[px[pi]]; px[pi + 1] = lut[px[pi + 1]]; px[pi + 2] = lut[px[pi + 2]];
-                }
-                cx.putImageData(frameData, 0, 0);
-              } catch (e) { /* tainted or unsupported: export uncorrected */ }
+              cx.filter = "none";
               var elapsed = (performance.now() - exportT0) / 1000;
               if (Math.floor(elapsed) !== draw._lastSec) {
                 draw._lastSec = Math.floor(elapsed);
