@@ -2149,9 +2149,23 @@
             edSetStatus("Exporting in real time (" + exportDur.toFixed(1) + "s)… keep this tab open.");
             (function draw() {
               if (!exporting) return;
-              cx.filter = "brightness(" + applyBrightness() + ") contrast(1.05)";
               cx.drawImage(edVideo, 0, 0, canvas.width, canvas.height);
-              cx.filter = "none";
+              /* Per-pixel gamma lift: CSS/canvas brightness alone was not
+                 enough against the export's crushed blacks. Slider 1.65 -> gamma ~0.55. */
+              try {
+                var bVal = applyBrightness();
+                var gamma = Math.max(0.35, 1.45 - bVal * 0.55);
+                if (!draw._lut || draw._gamma !== gamma) {
+                  draw._gamma = gamma; draw._lut = new Uint8ClampedArray(256);
+                  for (var li = 0; li < 256; li++) draw._lut[li] = 255 * Math.pow(li / 255, gamma);
+                }
+                var frameData = cx.getImageData(0, 0, canvas.width, canvas.height);
+                var px = frameData.data, lut = draw._lut;
+                for (var pi = 0; pi < px.length; pi += 4) {
+                  px[pi] = lut[px[pi]]; px[pi + 1] = lut[px[pi + 1]]; px[pi + 2] = lut[px[pi + 2]];
+                }
+                cx.putImageData(frameData, 0, 0);
+              } catch (e) { /* tainted or unsupported: export uncorrected */ }
               var elapsed = (performance.now() - exportT0) / 1000;
               if (Math.floor(elapsed) !== draw._lastSec) {
                 draw._lastSec = Math.floor(elapsed);
