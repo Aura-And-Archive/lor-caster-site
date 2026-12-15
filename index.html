@@ -2144,13 +2144,22 @@
             rec.start(500);
             if (edMusic && edMusic.src) { edMusic.currentTime = 0; edMusic.play().catch(function () {}); }
             edVideo.play().catch(function () {});
-            edSetStatus("Exporting in real time (" + Math.max(0, end - start).toFixed(1) + "s)… keep this tab open.");
+            var exportDur = Math.max(0.5, end - start);
+            var exportT0 = performance.now();
+            edSetStatus("Exporting in real time (" + exportDur.toFixed(1) + "s)… keep this tab open.");
             (function draw() {
               if (!exporting) return;
               cx.filter = "brightness(" + applyBrightness() + ") contrast(1.05)";
               cx.drawImage(edVideo, 0, 0, canvas.width, canvas.height);
               cx.filter = "none";
-              if (edVideo.currentTime >= end || edVideo.ended) {
+              var elapsed = (performance.now() - exportT0) / 1000;
+              if (Math.floor(elapsed) !== draw._lastSec) {
+                draw._lastSec = Math.floor(elapsed);
+                edSetStatus("Exporting… " + Math.min(exportDur, elapsed).toFixed(0) + "s / " + exportDur.toFixed(0) + "s");
+              }
+              /* Hard wall-clock stop: recorded files can report a bogus duration
+                 and never reach "end", which hung exports indefinitely. */
+              if (edVideo.currentTime >= end || edVideo.ended || elapsed >= exportDur + 2) {
                 edVideo.pause(); if (edMusic) edMusic.pause();
                 if (rec.state !== "inactive") rec.stop();
                 return;
@@ -2238,7 +2247,7 @@
             });
             return;
           }
-          alert("To install LOR Caster: open this site in Microsoft Edge or Chrome, then use the browser menu (⋯) → Apps → Install this site as an app. If you already installed it, launch it from your Start menu.");
+          alert("To install LOR Caster:\n\nWindows / Mac (Edge or Chrome): browser menu (⋯) → Apps → Install this site as an app.\n\nMac (Safari): File → Add to Dock.\n\nIf you already installed it, launch it from your Start menu or Dock.");
         });
         window.addEventListener("appinstalled", function () { standalone = true; markInstalled(); });
       })();
