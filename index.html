@@ -597,8 +597,8 @@
                   <input type="range" id="lorMusicVol" min="0" max="1" step="0.01" value="0.5" />
                 </div>
                 <div class="lor-editor-field">
-                  <label for="lorBrightness">Exposure / Brightness <span class="val" id="lorBrightnessVal">1.05x</span></label>
-                  <input type="range" id="lorBrightness" min="0.85" max="1.6" step="0.01" value="1.05" />
+                  <label for="lorBrightness">Shadow lift <span class="val" id="lorBrightnessVal">1.65x</span></label>
+                  <input type="range" id="lorBrightness" min="0.8" max="2.2" step="0.01" value="1.65" />
                   <div class="val">1.00–1.08 keeps obsidian blacks rich without grey wash.</div>
                 </div>
                 <div class="lor-editor-field">
@@ -618,6 +618,7 @@
           </div>
           <button type="button" class="icon-pill" id="installAppBtn" title="Install LOR Caster as an app on this computer">⬇ <span>Install App</span></button>
           <button type="button" class="icon-pill" id="clientCastBtn" title="Upload a client's beta cast PDF">📥 <span>Client Cast</span></button>
+          <button type="button" class="icon-pill" id="pasteCastBtn" title="Paste a client's cast code">📋 <span>Paste Cast Code</span></button>
           <input type="file" id="clientCastFile" accept="application/pdf,.pdf" hidden />
           <button type="button" class="icon-pill" id="editorTopBtn" title="Open the LOR video editor">🎬 <span>Editor</span></button>
           <button type="button" class="icon-pill" id="loupeToggle" aria-pressed="false" title="Toggle 2.2x magnifying glass over the mat">
@@ -2082,11 +2083,119 @@
             if (edVideo) edVideo.currentTime = Number(el.value);
           });
         });
+        /* Shadow lift is a gamma curve, not a brightness multiply: the mat
+           sits near black (median ~11/255 in a real export), so multiplying
+           barely moves it, while gamma raises shadows and leaves bright
+           text alone. Preview uses an SVG gamma filter so what you see is
+           what exports; export runs the same curve in a WebGL shader on the
+           GPU -- no per-pixel CPU repaint, which is what smeared frames. */
+        function gammaFor(b) { return Math.max(0.6, 1 + (b - 1) * 1.1); }
+        var gammaFuncs = null;
+        (function makeGammaFilter() {
+          try {
+            var NS = "http://www.w3.org/2000/svg";
+            var svg = document.createElementNS(NS, "svg");
+            svg.setAttribute("width", "0"); svg.setAttribute("height", "0");
+            svg.style.position = "absolute";
+            var filt = document.createElementNS(NS, "filter");
+            filt.setAttribute("id", "lorGammaFilter");
+            var ct = document.createElementNS(NS, "feComponentTransfer");
+            gammaFuncs = ["feFuncR", "feFuncG", "feFuncB"].map(function (tag) {
+              var f = document.createElementNS(NS, tag);
+              f.setAttribute("type", "gamma");
+              f.setAttribute("amplitude", "1");
+              f.setAttribute("exponent", "0.58");
+              f.setAttribute("offset", "0");
+              ct.appendChild(f);
+              return f;
+            });
+            filt.appendChild(ct); svg.appendChild(filt);
+            document.body.appendChild(svg);
+          } catch (e) { gammaFuncs = null; }
+        })();
+        var lastBrightness = null;
         function applyBrightness() {
-          var b = brightnessEl ? Number(brightnessEl.value) : 1.05;
+          var b = brightnessEl ? Number(brightnessEl.value) : 1.65;
+          if (b === lastBrightness) return b;
+          lastBrightness = b;
           if (brightnessVal) brightnessVal.textContent = b.toFixed(2) + "x";
-          if (edVideo) edVideo.style.filter = b === 1 ? "none" : "brightness(" + b + ") contrast(1.03)";
+          if (edVideo) {
+            if (gammaFuncs) {
+              var exp = String(1 / gammaFor(b));
+              gammaFuncs.forEach(function (f) { f.setAttribute("exponent", exp); });
+              edVideo.style.filter = "url(#lorGammaFilter) contrast(1.03)";
+            } else {
+              edVideo.style.filter = b === 1 ? "none" : "brightness(" + b + ") contrast(1.03)";
+            }
+          }
           return b;
+        }
+        /* Export renderer: WebGL gamma shader, 2D brightness as fallback. */
+        function makeExportRenderer(w, h) {
+          var canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          var gl = null;
+          try {
+            gl = canvas.getContext("webgl", { preserveDrawingBuffer: true }) ||
+                 canvas.getContext("experimental-webgl", { preserveDrawingBuffer: true });
+          } catch (e) { gl = null; }
+          if (gl) {
+            try {
+              var vs = gl.createShader(gl.VERTEX_SHADER);
+              gl.shaderSource(vs,
+                "attribute vec2 aPos; varying vec2 vUv;" +
+                "void main(){ vUv = aPos * 0.5 + 0.5;" +
+                " gl_Position = vec4(aPos, 0.0, 1.0); }");
+              gl.compileShader(vs);
+              var fs = gl.createShader(gl.FRAGMENT_SHADER);
+              gl.shaderSource(fs,
+                "precision mediump float; varying vec2 vUv;" +
+                "uniform sampler2D uTex; uniform float uGamma;" +
+                "void main(){ vec4 c = texture2D(uTex, vUv);" +
+                " vec3 lifted = pow(c.rgb, vec3(1.0 / uGamma));" +
+                " lifted = clamp((lifted - 0.5) * 1.03 + 0.5, 0.0, 1.0);" +
+                " gl_FragColor = vec4(lifted, c.a); }");
+              gl.compileShader(fs);
+              if (!gl.getShaderParameter(vs, gl.COMPILE_STATUS) ||
+                  !gl.getShaderParameter(fs, gl.COMPILE_STATUS)) throw new Error("shader");
+              var prog = gl.createProgram();
+              gl.attachShader(prog, vs); gl.attachShader(prog, fs);
+              gl.linkProgram(prog);
+              if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error("link");
+              gl.useProgram(prog);
+              var buf = gl.createBuffer();
+              gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+              gl.bufferData(gl.ARRAY_BUFFER,
+                new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+              var aPos = gl.getAttribLocation(prog, "aPos");
+              gl.enableVertexAttribArray(aPos);
+              gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+              var tex = gl.createTexture();
+              gl.bindTexture(gl.TEXTURE_2D, tex);
+              gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+              gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+              gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+              gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+              gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+              gl.viewport(0, 0, w, h);
+              var uGamma = gl.getUniformLocation(prog, "uGamma");
+              return { canvas: canvas, draw: function (video, b) {
+                if (video.readyState < 2) return;
+                gl.uniform1f(uGamma, gammaFor(b));
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA,
+                              gl.UNSIGNED_BYTE, video);
+                gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+              } };
+            } catch (e) { /* fall through to 2D on a fresh canvas */ }
+          }
+          var c2 = document.createElement("canvas");
+          c2.width = w; c2.height = h;
+          var cx = c2.getContext("2d");
+          return { canvas: c2, draw: function (video, b) {
+            cx.filter = b === 1 ? "none" : "brightness(" + b + ") contrast(1.03)";
+            cx.drawImage(video, 0, 0, w, h);
+            cx.filter = "none";
+          } };
         }
         if (brightnessEl) brightnessEl.addEventListener("input", applyBrightness);
         function applyVolumes() {
@@ -2152,13 +2261,13 @@
           var outW = Math.max(2, Math.round(vw * scale / 2) * 2);
           var outH = Math.max(2, Math.round(vh * scale / 2) * 2);
 
-          var canvas = document.createElement("canvas");
-          canvas.width = outW;
-          canvas.height = outH;
-          var cx = canvas.getContext("2d", { alpha: false, desynchronized: false });
-          cx.imageSmoothingEnabled = true;
-          cx.imageSmoothingQuality = "high";
-
+          var renderer = makeExportRenderer(outW, outH);
+          var canvas = renderer.canvas;
+          if (!canvas.captureStream) {
+            exporting = false; edExport.disabled = false; edPreview.disabled = false;
+            edSetStatus("Export is not supported in this browser -- try Chrome or Edge.");
+            return;
+          }
           var stream = canvas.captureStream(30);
           var videoTrack = stream.getVideoTracks()[0];
           var actx = null;
@@ -2174,7 +2283,6 @@
                 msrc.buffer = decoded; msrc.loop = true;
                 var mgain = actx.createGain(); mgain.gain.value = Number(musicVol.value);
                 msrc.connect(mgain); mgain.connect(dest);
-                msrc.start(actx.currentTime + 0.05);
                 added = true;
                 window.__lorMusicSource = msrc;
               } catch (e) {}
@@ -2211,12 +2319,7 @@
             if (begun) return; begun = true;
             edVideo.removeEventListener("seeked", begin);
             /* Pre-roll sharp frames so the encoder buffer is warm before playback begins */
-            var b = applyBrightness();
-            cx.imageSmoothingEnabled = true;
-            cx.imageSmoothingQuality = "high";
-            cx.filter = b === 1 ? "none" : "brightness(" + b + ") contrast(1.03)";
-            cx.drawImage(edVideo, 0, 0, outW, outH);
-            cx.filter = "none";
+            renderer.draw(edVideo, applyBrightness());
             if (videoTrack && videoTrack.requestFrame) {
               for (var p = 0; p < 4; p++) {
                 try { videoTrack.requestFrame(); } catch (e) {}
@@ -2224,6 +2327,9 @@
               }
             }
 
+            if (window.__lorMusicSource) {
+              try { window.__lorMusicSource.start(); } catch (e) {}
+            }
             rec.start(250);
             if (edMusic && edMusic.src) { edMusic.currentTime = 0; edMusic.play().catch(function () {}); }
             edVideo.play().catch(function () {});
@@ -2233,12 +2339,7 @@
 
             function renderFrame() {
               if (!exporting) return;
-              var curB = applyBrightness();
-              cx.imageSmoothingEnabled = true;
-              cx.imageSmoothingQuality = "high";
-              cx.filter = curB === 1 ? "none" : "brightness(" + curB + ") contrast(1.03)";
-              cx.drawImage(edVideo, 0, 0, outW, outH);
-              cx.filter = "none";
+              renderer.draw(edVideo, applyBrightness());
               if (videoTrack && videoTrack.requestFrame) {
                 try { videoTrack.requestFrame(); } catch (e) {}
               }
@@ -2306,6 +2407,21 @@
           }).catch(function (err) {
             alert(err && err.message ? err.message : "Could not read that cast PDF.");
           }).finally(function () { file.value = ""; });
+        });
+        /* Paste-code bridge: client copies code from beta, reader pastes here. */
+        var pasteBtn = document.getElementById("pasteCastBtn");
+        if (pasteBtn) pasteBtn.addEventListener("click", function () {
+          var text = window.prompt("Paste the client's cast code:");
+          if (!text) return;
+          try {
+            var m = text.match(/LORCAST1:([A-Za-z0-9+/=\s]+?):ENDLORCAST/);
+            if (!m) throw new Error("That doesn't look like a cast code. Ask the client to copy the full code from the beta mat, including LORCAST1: at the start and :ENDLORCAST at the end.");
+            var json = decodeURIComponent(escape(atob(m[1].replace(/\s+/g, ""))));
+            window.LORCast.importPayload(JSON.parse(json));
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } catch (err) {
+            alert(err && err.message ? err.message : "Could not read that cast code.");
+          }
         });
       })();
     </script>
