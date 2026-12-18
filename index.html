@@ -1461,10 +1461,20 @@
           ctx.restore();
         }
 
-        function frame() {
-          if (state === "flying") stepPhysics();
+        var lastFrameT = 0;
+        function frame(now) {
+          /* Delta-time: physics/retrace run at wall-clock speed even if
+             the device drops frames (low battery, many tabs, recording).
+             Extra physics substeps preserve the exact same aerodynamics. */
+          var dtScale = 1;
+          if (now && lastFrameT) dtScale = Math.max(0.5, Math.min(3, (now - lastFrameT) / 16.7));
+          if (now) lastFrameT = now;
+          if (state === "flying") {
+            var subSteps = Math.max(1, Math.round(dtScale));
+            for (var ss = 0; ss < subSteps && state === "flying"; ss++) stepPhysics();
+          }
           if (state === "tracing") {
-            traceT += 0.006;
+            traceT += 0.006 * dtScale;
             if (traceT >= 1) {
               traceT = 1;
               state = "read";
