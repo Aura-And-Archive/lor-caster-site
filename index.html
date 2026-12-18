@@ -533,6 +533,10 @@
       .journal li .j-head strong { font-family: var(--font-serif); font-size: 1.08rem; color: var(--ink); }
       .journal li time { color: var(--gold); font-size: 0.82rem; }
       .journal li p { margin: 0.45rem 0 0; font-size: 0.95rem; color: var(--ink-soft); white-space: pre-wrap; }
+          /* declutter */
+      .topbar-actions { justify-content: center !important; flex-wrap: wrap; }
+      .topbar { justify-content: center !important; text-align: center; }
+      .rec-wrap, .rec-float, .lor-editor-backdrop, #editorTopBtn, #clientCastBtn { display: none !important; }
     </style>
   </head>
   <body>
@@ -618,7 +622,8 @@
           </div>
           <button type="button" class="icon-pill" id="installAppBtn" title="Install LOR Caster as an app on this computer">⬇ <span>Install App</span></button>
           <button type="button" class="icon-pill" id="clientCastBtn" title="Upload a client's beta cast PDF">📥 <span>Client Cast</span></button>
-          <button type="button" class="icon-pill" id="pasteCastBtn" title="Paste a client's cast code">📋 <span>Paste Cast Code</span></button>
+          <button type="button" class="icon-pill" id="pasteCastBtn" title="Paste a client's cast code">📋 <span>Client Cast Code</span></button>
+          <button type="button" class="icon-pill" id="printPdfBtn" title="Print a clean keepsake PDF of this cast (no metadata)">🖨️ <span>Print PDF</span></button>
           <input type="file" id="clientCastFile" accept="application/pdf,.pdf" hidden />
           <button type="button" class="icon-pill" id="editorTopBtn" title="Open the LOR video editor">🎬 <span>Editor</span></button>
           <button type="button" class="icon-pill" id="loupeToggle" aria-pressed="false" title="Toggle 2.2x magnifying glass over the mat">
@@ -1429,7 +1434,7 @@
 
         function drawLoupeOverlay() {
           if (!loupeEnabled || !loupePos) return;
-          var radius = 105;
+          var radius = 300;
           var zoom = 2.2;
           var lx = loupePos.x;
           var ly = loupePos.y;
@@ -2470,6 +2475,64 @@
           alert("To install LOR Caster:\n\nWindows / Mac (Edge or Chrome): browser menu (⋯) → Apps → Install this site as an app.\n\nMac (Safari): File → Add to Dock.\n\nIf you already installed it, launch it from your Start menu or Dock.");
         });
         window.addEventListener("appinstalled", function () { standalone = true; markInstalled(); });
+      })();
+    </script>
+    <script>
+      /* Print PDF: clean keepsake for the client, no embedded cast data. */
+      (function () {
+        var btn = document.getElementById("printPdfBtn");
+        if (!btn) return;
+        function esc(t){return String(t).replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");}
+        btn.addEventListener("click", function () {
+          var canvas = document.getElementById("cloth");
+          var qEl = document.querySelector("input[type='text'], textarea");
+          var question = "";
+          var qi = document.getElementById("questionInput");
+          if (qi) question = qi.value.trim();
+          var notes = "";
+          var nb = document.getElementById("liveNotesBox");
+          if (nb) notes = nb.value || nb.textContent || "";
+          var jpegUrl = canvas.toDataURL("image/jpeg", 0.92);
+          var jpegBin = atob(jpegUrl.split(",")[1]);
+          var jpegBytes = new Uint8Array(jpegBin.length);
+          for (var i=0;i<jpegBin.length;i++) jpegBytes[i]=jpegBin.charCodeAt(i);
+          var lines = ["LOR Cast", question ? "Question: "+question.slice(0,90) : "Open reading",
+                       "Cast: "+new Date().toLocaleString(), ""];
+          notes.split("\n").slice(0,18).forEach(function(l){ lines.push(l.slice(0,95)); });
+          var content = "";
+          lines.forEach(function(l,idx){
+            var size = idx===0?26:11, y = 740-idx*20;
+            if (idx===3) y = 150;
+            if (idx>3) y = 150-(idx-3)*16;
+            if (y<40) return;
+            content += "BT /F1 "+size+" Tf 56 "+y+" Td ("+esc(l)+") Tj ET\n";
+          });
+          content += "q 500 0 0 500 56 170 cm /Im1 Do Q\n";
+          var enc = new TextEncoder(), objects = [];
+          objects[1]=enc.encode("<< /Type /Catalog /Pages 2 0 R >>");
+          objects[2]=enc.encode("<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+          objects[3]=enc.encode("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> /XObject << /Im1 5 0 R >> >> /Contents 6 0 R >>");
+          objects[4]=enc.encode("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
+          var imgHead=enc.encode("<< /Type /XObject /Subtype /Image /Width "+canvas.width+" /Height "+canvas.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpegBytes.length+" >>\nstream\n");
+          var imgTail=enc.encode("\nendstream");
+          var imgObj=new Uint8Array(imgHead.length+jpegBytes.length+imgTail.length);
+          imgObj.set(imgHead,0); imgObj.set(jpegBytes,imgHead.length); imgObj.set(imgTail,imgHead.length+jpegBytes.length);
+          objects[5]=imgObj;
+          objects[6]=enc.encode("<< /Length "+enc.encode(content).length+" >>\nstream\n"+content+"\nendstream");
+          var parts=[],offsets=[0],pos=0;
+          function push(b){parts.push(b);pos+=b.length;}
+          push(enc.encode("%PDF-1.4\n"));
+          for(var n=1;n<=6;n++){offsets[n]=pos;push(enc.encode(n+" 0 obj\n"));push(objects[n]);push(enc.encode("\nendobj\n"));}
+          var xrefPos=pos, xref="xref\n0 7\n0000000000 65535 f \n";
+          for(var k=1;k<=6;k++) xref+=String(offsets[k]).padStart(10,"0")+" 00000 n \n";
+          xref+="trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n"+xrefPos+"\n%%EOF";
+          push(enc.encode(xref));
+          var blob=new Blob(parts,{type:"application/pdf"});
+          var url=URL.createObjectURL(blob);
+          var w=window.open(url,"_blank");
+          if(!w){var a=document.createElement("a");a.href=url;a.download="lor-cast-keepsake.pdf";document.body.appendChild(a);a.click();a.remove();}
+          setTimeout(function(){URL.revokeObjectURL(url);},60000);
+        });
       })();
     </script>
   </body>
