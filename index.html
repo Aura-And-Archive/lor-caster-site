@@ -616,7 +616,7 @@
 
         /* ---------- Geometry & Verlet Cord Simulation ---------- */
         var W = 720, H = 720;
-        var CX = W / 2, CY = H / 2, R = 318;
+        var CX = W / 2, CY = H / 2, R = 240; /* same R alpha/beta: cast codes mirror point-for-point */
         var CENTRE_R = R * 0.16;
         var EARTH_HALF = R * 0.085;
 
@@ -624,11 +624,46 @@
         var CORD_LEN = R * 2.8;
         var REST = CORD_LEN / (N - 1);
 
+        /* Pentad: five equal circles tangent inside the ring, centres on a
+           regular pentagon, top first clockwise (72° apart). */
+        var LOBE_DIST = R * 0.406, LOBE_RAD = R - LOBE_DIST;
         var LOBES = [
-          { key: "spirit", short: "SPIRIT", angle: -Math.PI / 2 },
-          { key: "body",   short: "BODY",   angle: Math.PI * 5 / 6 },
-          { key: "mind",   short: "MIND",   angle: Math.PI / 6 }
+          { key: "inception", short: "INCEPTION", sub: "A · Δ", angle: -Math.PI / 2 + 0 * Math.PI * 2 / 5, phase: "Wood", tint: "#96be8c" },
+          { key: "interlocking", short: "INTERLOCKING", sub: "C · the weave", angle: -Math.PI / 2 + 1 * Math.PI * 2 / 5, phase: "Fire", tint: "#eb966e" },
+          { key: "return", short: "RETURN", sub: "G · R = D", angle: -Math.PI / 2 + 2 * Math.PI * 2 / 5, phase: "Earth", tint: "#dcbe82" },
+          { key: "dissolution", short: "DISSOLUTION", sub: "U · E = 1", angle: -Math.PI / 2 + 3 * Math.PI * 2 / 5, phase: "Metal", tint: "#c8cdd7" },
+          { key: "ground", short: "GROUND", sub: "T · 0 · Drone", angle: -Math.PI / 2 + 4 * Math.PI * 2 / 5, phase: "Water", tint: "#8cafe6" }
         ];
+        function lorPointStages(p) {
+          var names = [];
+          LOBES.forEach(function (l) {
+            var lx = CX + Math.cos(l.angle) * LOBE_DIST;
+            var ly = CY + Math.sin(l.angle) * LOBE_DIST;
+            if (Math.hypot(p.x - lx, p.y - ly) <= LOBE_RAD) names.push(l.short);
+          });
+          return names;
+        }
+        function lorPointPlace(p) {
+          var stages = lorPointStages(p);
+          var dist = Math.hypot(p.x - CX, p.y - CY);
+          var where = stages.length ? stages.join(" + ") :
+            (dist > R ? "OUTSIDE THE RING" : "between stages");
+          var side = p.y < CY - 2 ? "upper world" : (p.y > CY + 2 ? "lower world" : "on the Earth line");
+          return where + " · " + side;
+        }
+        var BAGUA = [
+          { name: "KAN", dir: "NORTH", element: "WATER", lines: [0,1,0] },
+          { name: "GEN", dir: "NORTHEAST", element: "EARTH", lines: [1,0,0] },
+          { name: "ZHEN", dir: "EAST", element: "WOOD", lines: [0,0,1] },
+          { name: "XUN", dir: "SOUTHEAST", element: "WOOD", lines: [0,1,1] },
+          { name: "LI", dir: "SOUTH", element: "FIRE", lines: [1,0,1] },
+          { name: "KUN", dir: "SOUTHWEST", element: "EARTH", lines: [0,0,0] },
+          { name: "DUI", dir: "WEST", element: "METAL", lines: [1,1,0] },
+          { name: "QIAN", dir: "NORTHWEST", element: "METAL", lines: [1,1,1] }
+        ];
+        function lorBaguaSector(deg) {
+          return BAGUA[Math.floor(((deg + 22.5) % 360) / 45)];
+        }
 
         var pts = [];
         var state = "idle";
@@ -920,7 +955,7 @@
           return ((o1 > 0) !== (o2 > 0)) && ((o3 > 0) !== (o4 > 0));
         }
         function lorMeasureCast() {
-          var lobeDist = R * 0.40, lobeRad = R * 0.545;
+          var lobeDist = LOBE_DIST, lobeRad = LOBE_RAD;
           var touched = LOBES.map(function () { return false; });
           var centreTouched = false;
           var i, j, k;
@@ -947,6 +982,8 @@
             }
           }
           return {
+            stagesTouched: LOBES.filter(function (l, idx) { return touched[idx]; })
+              .map(function (l) { return l.short; }),
             lobesTouched: touched.filter(Boolean).length,
             crossings: crossings,
             centreTouched: centreTouched
@@ -990,14 +1027,18 @@
           var rel = day.root === castRoot ? "resonance" :
             (Math.abs(day.root - castRoot) <= 2 ? "close harmony" : "wide interval — tension to travel");
           lines.push("Day ↔ Cast: " + rel);
+          lines.push("Stages touched: " + (m.stagesTouched.length ? m.stagesTouched.join(" → ") : "none — cord outside the ring"));
           var seekerDeg = lorDegree(pts[0]);
           var founderDeg = lorDegree(pts[N - 1]);
           var separation = Math.abs(seekerDeg - founderDeg);
           if (separation > 180) separation = 360 - separation;
           lines.push("");
           lines.push("— LOR™ Astrology —");
-          lines.push("Seeker: " + seekerDeg.toFixed(0) + "° · Sector " + (Math.floor(seekerDeg / 30) + 1));
-          lines.push("Founder: " + founderDeg.toFixed(0) + "° · Sector " + (Math.floor(founderDeg / 30) + 1));
+          var sBag = lorBaguaSector(seekerDeg), fBag = lorBaguaSector(founderDeg);
+          lines.push("Seeker: " + seekerDeg.toFixed(0) + "° · " + lorPointPlace(pts[0]) +
+            " · " + sBag.name + " " + sBag.dir + " · " + sBag.element);
+          lines.push("Founder: " + founderDeg.toFixed(0) + "° · " + lorPointPlace(pts[N - 1]) +
+            " · " + fBag.name + " " + fBag.dir + " · " + fBag.element);
           lines.push("Seeker ↔ Founder: " + separation.toFixed(0) + "° · " + lorAspect(separation));
           lines.push("");
           lines.push("Interpretation:");
@@ -1017,7 +1058,7 @@
             html += '<p class="q-echo">Open reading — no written question entered.</p>';
           }
           html += '<label class="flabel" for="liveNotesBox">Your Live Interpretation</label>';
-          html += '<textarea id="liveNotesBox" placeholder="Read the Seeker (light cowrie), trace the crossings across Mind, Body, and Spirit, and write what you decipher in real time…"></textarea>';
+          html += '<textarea id="liveNotesBox" placeholder="Read the Seeker (light cowrie), trace the crossings across the five stages, and write what you decipher in real time…"></textarea>';
           html += '<div class="controls">';
           html += '<button type="button" class="primary" id="copyNotesBtn">Copy Reading &amp; Notes</button>';
           html += '<button type="button" class="accent" id="saveNotesBtn">Save to Session</button>';
@@ -1082,103 +1123,163 @@
           var styles = getComputedStyle(document.documentElement);
           var ring = styles.getPropertyValue("--cloth-ring").trim() || "#d4af6a";
           targetCtx.clearRect(0, 0, W, H);
+          /* The Void: square container, Cold Dark corners, starfield grain */
+          targetCtx.fillStyle = "#05040a";
+          targetCtx.fillRect(0, 0, W, H);
           targetCtx.beginPath();
-          targetCtx.arc(CX, CY, R + 26, 0, Math.PI * 2);
-          targetCtx.fillStyle = "#1a140e";
+          if (targetCtx.roundRect) targetCtx.roundRect(14, 14, W - 28, H - 28, 64);
+          else targetCtx.rect(14, 14, W - 28, H - 28);
+          targetCtx.fillStyle = "#070511";
           targetCtx.fill();
+          targetCtx.lineWidth = 2; targetCtx.strokeStyle = ring; targetCtx.stroke();
           targetCtx.beginPath();
-          targetCtx.arc(CX, CY, R, 0, Math.PI * 2);
-          targetCtx.fillStyle = "#110e0b";
-          targetCtx.fill();
-
-          targetCtx.save();
-          targetCtx.beginPath();
-          targetCtx.arc(CX, CY, R, 0, Math.PI * 2);
-          targetCtx.clip();
-          targetCtx.fillStyle = "rgba(212,175,106,0.10)";
-          targetCtx.fillRect(CX - R, CY - EARTH_HALF, R * 2, EARTH_HALF * 2);
-          targetCtx.restore();
-
-          targetCtx.lineWidth = 2.5;
-          targetCtx.strokeStyle = ring;
-          targetCtx.beginPath();
-          targetCtx.arc(CX, CY, R, 0, Math.PI * 2);
-          targetCtx.stroke();
-          /* Degree ring: 0° at top, clockwise, 12 sectors of 30° */
-          targetCtx.save();
-          for (var deg = 0; deg < 360; deg += 10) {
-            var rad = (deg - 90) * Math.PI / 180;
-            var major = deg % 30 === 0;
-            var inner = R - (major ? 26 : 14);
-            targetCtx.beginPath();
-            targetCtx.moveTo(CX + Math.cos(rad) * inner, CY + Math.sin(rad) * inner);
-            targetCtx.lineTo(CX + Math.cos(rad) * R, CY + Math.sin(rad) * R);
-            targetCtx.strokeStyle = major ? "rgba(212,175,106,0.85)" : "rgba(212,175,106,0.40)";
-            targetCtx.lineWidth = major ? 2 : 1;
-            targetCtx.stroke();
-            if (major) {
-              targetCtx.fillStyle = "rgba(239,230,212,0.62)";
-              targetCtx.font = "600 10px 'Cinzel','Avenir Next','Segoe UI',sans-serif";
-              targetCtx.textAlign = "center";
-              targetCtx.textBaseline = "middle";
-              targetCtx.fillText(String(deg), CX + Math.cos(rad) * (R - 40), CY + Math.sin(rad) * (R - 40));
-            }
+          if (targetCtx.roundRect) targetCtx.roundRect(30, 30, W - 60, H - 60, 52);
+          else targetCtx.rect(30, 30, W - 60, H - 60);
+          targetCtx.lineWidth = 1; targetCtx.strokeStyle = "rgba(138,111,71,0.8)"; targetCtx.stroke();
+          var seed = 11;
+          function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+          for (var s = 0; s < 340; s++) {
+            var sx = 40 + rnd() * (W - 80), sy = 40 + rnd() * (H - 80);
+            if (Math.hypot(sx - CX, sy - CY) < R + 70 && rnd() < 0.78) continue;
+            var b = 60 + Math.floor(rnd() * 110);
+            targetCtx.fillStyle = "rgba(" + b + "," + b + "," + Math.floor(b * 1.15) + ",0.8)";
+            targetCtx.fillRect(sx, sy, 1.4, 1.4);
           }
-          targetCtx.restore();
-
-          var lobeDist = R * 0.40, lobeRad = R * 0.545;
-          targetCtx.lineWidth = 2;
-          targetCtx.strokeStyle = "rgba(212,175,106,0.62)";
-          LOBES.forEach(function (l) {
-            var lx = CX + Math.cos(l.angle) * lobeDist;
-            var ly = CY + Math.sin(l.angle) * lobeDist;
-            targetCtx.beginPath();
-            targetCtx.arc(lx, ly, lobeRad, 0, Math.PI * 2);
-            targetCtx.stroke();
-            var tx = CX + Math.cos(l.angle) * (R * 0.80);
-            var ty = CY + Math.sin(l.angle) * (R * 0.80);
-            targetCtx.fillStyle = "rgba(239,230,212,0.88)";
-            targetCtx.font = "600 17px 'Cinzel','Avenir Next','Segoe UI',sans-serif";
-            targetCtx.textAlign = "center";
-            targetCtx.textBaseline = "middle";
-            targetCtx.fillText(l.short, tx, ty);
+          targetCtx.textAlign = "center"; targetCtx.textBaseline = "middle";
+          targetCtx.font = "600 17px 'Cinzel',Georgia,serif";
+          targetCtx.fillStyle = "#c9b18a";
+          targetCtx.fillText("THE VOID", CX, 46);
+          targetCtx.font = "600 11.5px 'Cinzel',Georgia,serif";
+          targetCtx.fillStyle = "#96825f";
+          targetCtx.fillText("ZEP TEPI · THE FIRST TIME", CX, H - 46);
+          targetCtx.font = "600 10px 'Cinzel',Georgia,serif";
+          targetCtx.textAlign = "left";
+          targetCtx.fillText("NW · COLD DARK", 52, 62);
+          targetCtx.fillText("SW · COLD DARK", 52, H - 62);
+          targetCtx.textAlign = "right";
+          targetCtx.fillText("NE · COLD DARK", W - 52, 62);
+          targetCtx.fillText("SE · COLD DARK", W - 52, H - 62);
+          /* mat ground */
+          targetCtx.beginPath(); targetCtx.arc(CX, CY, R, 0, Math.PI * 2);
+          targetCtx.fillStyle = "#14100b"; targetCtx.fill();
+          /* bagua outer ring with open slits at every trigram seat */
+          var ringR = R + 50;
+          targetCtx.lineWidth = 1.4;
+          targetCtx.strokeStyle = "rgba(138,111,71,0.9)";
+          for (var seat = 0; seat < 8; seat++) {
+            var a0 = (seat * 45 + 11 - 90) * Math.PI / 180;
+            var a1 = ((seat + 1) * 45 - 11 - 90) * Math.PI / 180;
+            targetCtx.beginPath(); targetCtx.arc(CX, CY, ringR, a0, a1); targetCtx.stroke();
+          }
+          /* north arrow at Kan, clear of the trigram */
+          targetCtx.beginPath();
+          targetCtx.moveTo(CX, CY - R - 74);
+          targetCtx.lineTo(CX - 7, CY - R - 56);
+          targetCtx.lineTo(CX + 7, CY - R - 56);
+          targetCtx.closePath();
+          targetCtx.fillStyle = "#e8cf9a"; targetCtx.fill();
+          /* trigram seats, true directions */
+          BAGUA.forEach(function (t, i) {
+            var rad = (i * 45 - 90) * Math.PI / 180;
+            var rr = (i === 2 || i === 6) ? R + 46 : (i === 0 ? R + 28 : R + 34);
+            var lx = CX + Math.cos(rad) * rr, ly = CY + Math.sin(rad) * rr;
+            targetCtx.strokeStyle = "#e8cf9a"; targetCtx.lineWidth = 2.4;
+            t.lines.forEach(function (solid, j) {
+              var yy = ly - 24 + j * 7;
+              targetCtx.beginPath();
+              if (solid) { targetCtx.moveTo(lx - 13, yy); targetCtx.lineTo(lx + 13, yy); }
+              else {
+                targetCtx.moveTo(lx - 13, yy); targetCtx.lineTo(lx - 3.5, yy);
+                targetCtx.moveTo(lx + 3.5, yy); targetCtx.lineTo(lx + 13, yy);
+              }
+              targetCtx.stroke();
+            });
+            targetCtx.textAlign = "center"; targetCtx.textBaseline = "middle";
+            targetCtx.font = "600 13px 'Cinzel',Georgia,serif";
+            targetCtx.fillStyle = "#e8cf9a";
+            targetCtx.fillText(t.name, lx, ly + 4);
+            targetCtx.font = "600 8.5px 'Cinzel',Georgia,serif";
+            targetCtx.fillStyle = "#c9b18a";
+            targetCtx.fillText(t.dir + " · " + t.element, lx, ly + 18);
           });
 
-          targetCtx.beginPath();
-          targetCtx.moveTo(CX - R, CY);
-          targetCtx.lineTo(CX + R, CY);
-          targetCtx.strokeStyle = "rgba(212,175,106,0.92)";
-          targetCtx.lineWidth = 2;
-          targetCtx.stroke();
-          targetCtx.fillStyle = "rgba(212,175,106,0.92)";
-          targetCtx.beginPath(); targetCtx.arc(CX - R, CY, 3.5, 0, Math.PI * 2); targetCtx.fill();
-          targetCtx.beginPath(); targetCtx.arc(CX + R, CY, 3.5, 0, Math.PI * 2); targetCtx.fill();
+          function pill(x, y, text, font, fill) {
+            targetCtx.font = font;
+            var w = targetCtx.measureText(text).width;
+            targetCtx.fillStyle = "rgba(10,8,14,0.92)";
+            targetCtx.beginPath();
+            if (targetCtx.roundRect) targetCtx.roundRect(x - w / 2 - 7, y - 10, w + 14, 20, 9);
+            else targetCtx.rect(x - w / 2 - 7, y - 10, w + 14, 20);
+            targetCtx.fill();
+            targetCtx.fillStyle = fill;
+            targetCtx.textAlign = "center";
+            targetCtx.textBaseline = "middle";
+            targetCtx.fillText(text, x, y + 0.5);
+          }
+          function pentadCore() {
+            /* five equal tangent circles */
+            LOBES.forEach(function (l) {
+              var lx = CX + Math.cos(l.angle) * LOBE_DIST;
+              var ly = CY + Math.sin(l.angle) * LOBE_DIST;
+              targetCtx.beginPath();
+              targetCtx.arc(lx, ly, LOBE_RAD, 0, Math.PI * 2);
+              targetCtx.fillStyle = "rgba(212,175,106,0.055)";
+              targetCtx.fill();
+              targetCtx.lineWidth = 1.6;
+              targetCtx.strokeStyle = "rgba(212,175,106,0.85)";
+              targetCtx.stroke();
+            });
+            /* degree ticks 5/10/30 */
+            for (var deg = 0; deg < 360; deg += 5) {
+              var rad = (deg - 90) * Math.PI / 180;
+              var len = deg % 30 === 0 ? 15 : (deg % 10 === 0 ? 10 : 6);
+              targetCtx.beginPath();
+              targetCtx.moveTo(CX + Math.cos(rad) * (R - len), CY + Math.sin(rad) * (R - len));
+              targetCtx.lineTo(CX + Math.cos(rad) * R, CY + Math.sin(rad) * R);
+              targetCtx.strokeStyle = deg % 30 === 0 ? "rgba(212,175,106,0.9)" : "rgba(212,175,106,0.45)";
+              targetCtx.lineWidth = deg % 30 === 0 ? 1.8 : 1;
+              targetCtx.stroke();
+            }
+            targetCtx.lineWidth = 2.4;
+            targetCtx.strokeStyle = ring;
+            targetCtx.beginPath();
+            targetCtx.arc(CX, CY, R, 0, Math.PI * 2);
+            targetCtx.stroke();
+            /* boundary rivets at lobe crowns */
+            LOBES.forEach(function (l) {
+              var ox = CX + Math.cos(l.angle) * R, oy = CY + Math.sin(l.angle) * R;
+              targetCtx.beginPath(); targetCtx.arc(ox, oy, 3.4, 0, Math.PI * 2);
+              targetCtx.fillStyle = "#0b0810"; targetCtx.fill();
+              targetCtx.lineWidth = 1.4; targetCtx.strokeStyle = ring; targetCtx.stroke();
+            });
+            /* Earth line */
+            targetCtx.beginPath();
+            targetCtx.moveTo(CX - R, CY); targetCtx.lineTo(CX + R, CY);
+            targetCtx.strokeStyle = "rgba(212,175,106,0.95)";
+            targetCtx.lineWidth = 2;
+            targetCtx.stroke();
+            /* stage + letter labels */
+            LOBES.forEach(function (l) {
+              var lx = CX + Math.cos(l.angle) * R * 0.66;
+              var ly = CY + Math.sin(l.angle) * R * 0.66;
+              pill(lx, ly - 11, l.short, "600 13.5px 'Cinzel',Georgia,serif", "#e8cf9a");
+              pill(lx, ly + 11, l.sub, "600 10.5px 'Cinzel',Georgia,serif", "#c9b18a");
+              {
+                var px = CX + Math.cos(l.angle) * LOBE_DIST;
+                var py = CY + Math.sin(l.angle) * LOBE_DIST;
+                if (l.key === "ground") { px -= R * 0.27; py += R * 0.055; }
+                if (l.key === "interlocking") { px += R * 0.27; py += R * 0.055; }
+                pill(px, py, l.phase.toUpperCase(), "600 10.5px 'Cinzel',Georgia,serif", l.tint);
+              }
+            });
+            /* centre dot, 0 */
+            pill(CX, CY - 22, "0", "600 14px 'Cinzel',Georgia,serif", "#e8cf9a");
+            targetCtx.beginPath(); targetCtx.arc(CX, CY, 8, 0, Math.PI * 2);
+            targetCtx.fillStyle = "#e8cf9a"; targetCtx.fill();
+            pill(CX, CY + 24, "YELLOW DRAGON", "600 10.5px 'Cinzel',Georgia,serif", "#e8cf9a");
+          }
 
-          targetCtx.font = "600 12.5px 'Cinzel','Avenir Next','Segoe UI',sans-serif";
-          targetCtx.textAlign = "center";
-          targetCtx.textBaseline = "middle";
-          targetCtx.fillStyle = "rgba(239,230,212,0.78)";
-          targetCtx.fillText("HIGHER NATURE · HEAVEN", CX, CY - R - 15);
-          targetCtx.fillText("LOWER NATURE · PURGATORY", CX, CY + R + 15);
-
-          targetCtx.font = "600 13px 'Cinzel','Avenir Next','Segoe UI',sans-serif";
-          targetCtx.fillStyle = "rgba(212,175,106,0.9)";
-          targetCtx.fillText("THE DEPTHS", CX, CY + R * 0.83);
-
-          targetCtx.font = "600 12px 'Cinzel','Avenir Next','Segoe UI',sans-serif";
-          targetCtx.fillStyle = "rgba(212,175,106,0.95)";
-          targetCtx.textAlign = "left";
-          targetCtx.fillText("EARTH", CX + R * 0.60, CY - EARTH_HALF - 11);
-
-          targetCtx.beginPath();
-          targetCtx.arc(CX, CY, 11, 0, Math.PI * 2);
-          targetCtx.fillStyle = "#8a56c7";
-          targetCtx.fill();
-          targetCtx.beginPath();
-          targetCtx.arc(CX, CY, CENTRE_R, 0, Math.PI * 2);
-          targetCtx.strokeStyle = "rgba(166,120,217,0.38)";
-          targetCtx.lineWidth = 1.5;
-          targetCtx.stroke();
+          pentadCore();
         }
 
         function cordPath(targetCtx, upto) {
