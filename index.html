@@ -1203,15 +1203,15 @@
             targetCtx.fillText(t.dir + " · " + t.element, lx, ly + 18);
           });
 
-          function pill(x, y, text, font, fill) {
+          function pill(x, y, text, font, fill, gold) {
             targetCtx.font = font;
             var w = targetCtx.measureText(text).width;
-            targetCtx.fillStyle = "rgba(10,8,14,0.92)";
+            targetCtx.fillStyle = gold ? "rgba(212,175,106,0.94)" : "rgba(10,8,14,0.92)";
             targetCtx.beginPath();
             if (targetCtx.roundRect) targetCtx.roundRect(x - w / 2 - 7, y - 10, w + 14, 20, 9);
             else targetCtx.rect(x - w / 2 - 7, y - 10, w + 14, 20);
             targetCtx.fill();
-            targetCtx.fillStyle = fill;
+            targetCtx.fillStyle = gold ? "#241a08" : fill;
             targetCtx.textAlign = "center";
             targetCtx.textBaseline = "middle";
             targetCtx.fillText(text, x, y + 0.5);
@@ -1262,8 +1262,8 @@
             LOBES.forEach(function (l) {
               var lx = CX + Math.cos(l.angle) * R * 0.66;
               var ly = CY + Math.sin(l.angle) * R * 0.66;
-              pill(lx, ly - 11, l.short, "600 13.5px 'Cinzel',Georgia,serif", "#e8cf9a");
-              pill(lx, ly + 11, l.sub, "600 10.5px 'Cinzel',Georgia,serif", "#c9b18a");
+              pill(lx, ly - 11, l.short, "600 13.5px 'Cinzel',Georgia,serif", "#e8cf9a", true);
+              pill(lx, ly + 11, l.sub, "600 10.5px 'Cinzel',Georgia,serif", "#c9b18a", true);
               {
                 var px = CX + Math.cos(l.angle) * LOBE_DIST;
                 var py = CY + Math.sin(l.angle) * LOBE_DIST;
@@ -1273,10 +1273,10 @@
               }
             });
             /* centre dot, 0 */
-            pill(CX, CY - 22, "0", "600 14px 'Cinzel',Georgia,serif", "#e8cf9a");
+            pill(CX, CY - 22, "0", "600 14px 'Cinzel',Georgia,serif", "#e8cf9a", true);
             targetCtx.beginPath(); targetCtx.arc(CX, CY, 8, 0, Math.PI * 2);
             targetCtx.fillStyle = "#e8cf9a"; targetCtx.fill();
-            pill(CX, CY + 24, "YELLOW DRAGON", "600 10.5px 'Cinzel',Georgia,serif", "#e8cf9a");
+            pill(CX, CY + 24, "YELLOW DRAGON", "600 10.5px 'Cinzel',Georgia,serif", "#e8cf9a", true);
           }
 
           pentadCore();
@@ -1559,7 +1559,7 @@
               app: "LOR-CAST", version: 1,
               question: castQuestion || questionInput.value.trim(),
               castAt: new Date().toISOString(),
-              canvas: [W, H],
+              canvas: [W, H], matR: R, centre: [CX, CY],
               points: pts.map(function (p) { return [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10]; }),
               shellAngles: shellAng.slice(),
               state: state
@@ -1575,7 +1575,11 @@
             readingEmpty.style.display = "";
             coilAt(CX, CY);
             var from = pts.map(function (p) { return { x: p.x, y: p.y }; });
-            var to = payload.points.map(function (pt) { return { x: Number(pt[0]), y: Number(pt[1]) }; });
+            var to = payload.points.map(function (pt) {
+              return payload.norm
+                ? { x: CX + Number(pt[0]) * R, y: CY + Number(pt[1]) * R }
+                : { x: Number(pt[0]), y: Number(pt[1]) }; /* legacy raw-coord codes (R=240 both) */
+            });
             importAnim = { from: from, to: to, start: performance.now(), dur: 1700,
                            shellAngles: payload.shellAngles || null };
             state = "importing";
