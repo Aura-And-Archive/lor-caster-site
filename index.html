@@ -1205,16 +1205,20 @@
 
           function pill(x, y, text, font, fill, gold) {
             targetCtx.font = font;
+            if ("letterSpacing" in targetCtx) targetCtx.letterSpacing = gold ? "0.6px" : "0px";
             var w = targetCtx.measureText(text).width;
-            targetCtx.fillStyle = gold ? "rgba(212,175,106,0.94)" : "rgba(10,8,14,0.92)";
+            var size = parseFloat(font.match(/([0-9.]+)px/)[1]);
+            var ph = Math.max(22, size + 10);
+            targetCtx.fillStyle = gold ? "rgba(224,188,118,0.98)" : "rgba(10,8,14,0.92)";
             targetCtx.beginPath();
-            if (targetCtx.roundRect) targetCtx.roundRect(x - w / 2 - 7, y - 10, w + 14, 20, 9);
-            else targetCtx.rect(x - w / 2 - 7, y - 10, w + 14, 20);
+            if (targetCtx.roundRect) targetCtx.roundRect(x - w / 2 - 9, y - ph / 2, w + 18, ph, ph / 2 - 1);
+            else targetCtx.rect(x - w / 2 - 9, y - ph / 2, w + 18, ph);
             targetCtx.fill();
-            targetCtx.fillStyle = gold ? "#241a08" : fill;
+            targetCtx.fillStyle = gold ? "#120b02" : fill;
             targetCtx.textAlign = "center";
             targetCtx.textBaseline = "middle";
             targetCtx.fillText(text, x, y + 0.5);
+            if ("letterSpacing" in targetCtx) targetCtx.letterSpacing = "0px";
           }
           function pentadCore() {
             /* five equal tangent circles */
@@ -1262,21 +1266,21 @@
             LOBES.forEach(function (l) {
               var lx = CX + Math.cos(l.angle) * R * 0.66;
               var ly = CY + Math.sin(l.angle) * R * 0.66;
-              pill(lx, ly - 11, l.short, "600 13.5px 'Cinzel',Georgia,serif", "#e8cf9a", true);
-              pill(lx, ly + 11, l.sub, "600 10.5px 'Cinzel',Georgia,serif", "#c9b18a", true);
+              pill(lx, ly - 12.5, l.short, "700 15px 'Cinzel',Georgia,serif", "#e8cf9a", true);
+              pill(lx, ly + 12.5, l.sub, "700 12px 'Plus Jakarta Sans','Segoe UI',sans-serif", "#c9b18a", true);
               {
                 var px = CX + Math.cos(l.angle) * LOBE_DIST;
                 var py = CY + Math.sin(l.angle) * LOBE_DIST;
-                if (l.key === "ground") { px -= R * 0.27; py += R * 0.055; }
-                if (l.key === "interlocking") { px += R * 0.27; py += R * 0.055; }
+                if (l.key === "ground") { px -= R * 0.27; py += R * 0.072; }
+                if (l.key === "interlocking") { px += R * 0.27; py += R * 0.072; }
                 pill(px, py, l.phase.toUpperCase(), "600 10.5px 'Cinzel',Georgia,serif", l.tint);
               }
             });
             /* centre dot, 0 */
-            pill(CX, CY - 22, "0", "600 14px 'Cinzel',Georgia,serif", "#e8cf9a", true);
+            pill(CX, CY - 24, "0", "700 16px 'Cinzel',Georgia,serif", "#e8cf9a", true);
             targetCtx.beginPath(); targetCtx.arc(CX, CY, 8, 0, Math.PI * 2);
             targetCtx.fillStyle = "#e8cf9a"; targetCtx.fill();
-            pill(CX, CY + 24, "YELLOW DRAGON", "600 10.5px 'Cinzel',Georgia,serif", "#e8cf9a", true);
+            pill(CX, CY + 26, "YELLOW DRAGON", "700 12px 'Plus Jakarta Sans','Segoe UI',sans-serif", "#e8cf9a", true);
           }
 
           pentadCore();
