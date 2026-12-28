@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="dark light" />
     <link rel="icon" type="image/png" href="lor-caster-logo-transparent.png?v=3" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <meta name="theme-color" content="#0c0a08" />
+    <meta name="theme-color" content="#08050e" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <link rel="apple-touch-icon" href="icon-192.png" />
@@ -32,10 +32,10 @@
         --font-serif: "Cormorant Garamond", "Iowan Old Style", Palatino, Georgia, serif;
         --font-sans: "Plus Jakarta Sans", "Avenir Next", "Segoe UI", system-ui, sans-serif;
 
-        --bg: #0c0a08;
-        --bg-radial: radial-gradient(circle at 50% 0%, #1d1710 0%, #0c0a08 62%, #070605 100%);
-        --panel: #14110d;
-        --panel-2: #1c1711;
+        --bg: #08050e;
+        --bg-radial: radial-gradient(circle at 50% 16%, #1c0c30 0%, #100818 46%, #08050e 100%);
+        --panel: #120a1f;
+        --panel-2: #1b112b;
         --ink: #efe6d4;
         --ink-soft: #b6a88e;
         --ink-muted: #867963;
@@ -46,7 +46,7 @@
         --gold: #d4af6a;
         --gold-bright: #f0d290;
         --gold-soft: rgba(212, 175, 106, 0.12);
-        --cloth: #110e0b;
+        --cloth: #0d0a1e;
         --cloth-ring: #d4af6a;
         --shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
         --glow-gold: 0 0 28px rgba(212, 175, 106, 0.14);
@@ -71,9 +71,13 @@
         inset: 0;
         pointer-events: none;
         z-index: 0;
-        opacity: 0.035;
-        background-image: radial-gradient(var(--gold) 0.75px, transparent 0.75px);
-        background-size: 18px 18px;
+        opacity: 0.55;
+        background-image:
+          radial-gradient(rgba(255,255,255,0.85) 0.7px, transparent 0.9px),
+          radial-gradient(rgba(212,175,106,0.7) 0.6px, transparent 0.8px),
+          radial-gradient(rgba(196,170,255,0.8) 0.8px, transparent 1px);
+        background-size: 173px 173px, 241px 241px, 311px 311px;
+        background-position: 23px 41px, 97px 13px, 151px 83px;
       }
 
       h1, h2 {
@@ -223,7 +227,7 @@
         margin: 0 auto 0.65rem;
         border-radius: 50%;
         padding: 6px;
-        background: radial-gradient(circle, rgba(212, 175, 106, 0.18) 0%, rgba(20, 17, 13, 0.9) 75%);
+        background: radial-gradient(circle, rgba(212, 175, 106, 0.18) 0%, rgba(13, 10, 30, 0.9) 75%);
         border: 1px solid var(--line-strong);
         box-shadow: var(--glow-gold), 0 8px 22px rgba(0, 0, 0, 0.45);
         display: flex;
