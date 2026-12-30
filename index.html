@@ -1793,10 +1793,14 @@
 <style>
   #pendulumCanvas{position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:none;cursor:grab;z-index:5}
   #pendulumCanvas.on{display:block}
-  #pendulumAnswer{position:absolute;left:50%;bottom:4.5%;transform:translateX(-50%);z-index:6;display:none;
+  #pendulumAnswer{position:absolute;left:50%;bottom:7.5%;transform:translateX(-50%);z-index:6;display:none;
     font-family:'Cinzel',Georgia,serif;font-weight:700;letter-spacing:.35em;font-size:clamp(20px,4.5vw,34px);
     color:#e9d5ff;text-shadow:0 0 18px rgba(166,120,217,.95),0 2px 6px rgba(0,0,0,.8);pointer-events:none;white-space:nowrap}
   #pendulumAnswer.on{display:block}
+  /* congruent control grid: every button same width/height, ask spans full row */
+  .controls{display:grid !important;grid-template-columns:1fr 1fr;gap:.65rem}
+  .controls button{width:100%;min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center}
+  #pendulumAskBtn{grid-column:1 / -1}
 </style>
 <script>
 (function(){
@@ -1843,8 +1847,8 @@
     var b=bob();
     /* swing ghost trail */
     if(mode==='swing'){ ctx.save(); ctx.strokeStyle='rgba(166,120,217,.16)'; ctx.lineWidth=34; ctx.lineCap='round';
-      ctx.beginPath(); ctx.moveTo(AX-Math.cos(axis)*amp*LEN, AY+LEN*0.92+Math.sin(axis)*amp*LEN*0.5);
-      ctx.quadraticCurveTo(AX,AY+LEN*1.02,AX+Math.cos(axis)*amp*LEN,AY+LEN*0.92-Math.sin(axis)*amp*LEN*0.5); ctx.stroke(); ctx.restore(); }
+      ctx.beginPath(); ctx.moveTo(AX-Math.sin(axis)*amp*LEN, AY+LEN*0.92-Math.cos(axis)*amp*LEN*0.4);
+      ctx.quadraticCurveTo(AX,AY+LEN*1.02,AX+Math.sin(axis)*amp*LEN,AY+LEN*0.92+Math.cos(axis)*amp*LEN*0.4); ctx.stroke(); ctx.restore(); }
     /* chain */
     ctx.save(); ctx.strokeStyle='rgba(212,175,106,.95)'; ctx.lineWidth=3.2; ctx.setLineDash([8,5]);
     ctx.beginPath(); ctx.moveTo(AX,AY); ctx.lineTo(b.x,b.y-40); ctx.stroke(); ctx.setLineDash([]);
