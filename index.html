@@ -1815,7 +1815,7 @@
   askBtn.className='accent'; askBtn.textContent='Ask the pendulum'; askBtn.style.display='none';
   controls.appendChild(askBtn);
 
-  var AX=360, AY=58, LEN=430;            /* anchor + chain length on the 720 mat */
+  var AX=360, AY=92, LEN=352;            /* anchor + chain length on the 720 mat */
   var ang=0, vel=0, axis=0, amp=0, mode='rest', dragging=false, t0=0, answer='';
   var targetAxis=0, settleAt=0, phys={period:2.6,decay:0.16,amp0:0.62,ellip:0.55,drift:0.012}, reading=null;
   function bob(){ /* axis 0 = north-south travel (YES), axis PI/2 = east-west (NO) */
@@ -1846,7 +1846,7 @@
       ctx.beginPath(); ctx.moveTo(AX-Math.cos(axis)*amp*LEN, AY+LEN*0.92+Math.sin(axis)*amp*LEN*0.5);
       ctx.quadraticCurveTo(AX,AY+LEN*1.02,AX+Math.cos(axis)*amp*LEN,AY+LEN*0.92-Math.sin(axis)*amp*LEN*0.5); ctx.stroke(); ctx.restore(); }
     /* chain */
-    ctx.save(); ctx.strokeStyle='rgba(212,175,106,.95)'; ctx.lineWidth=2.4; ctx.setLineDash([7,5]);
+    ctx.save(); ctx.strokeStyle='rgba(212,175,106,.95)'; ctx.lineWidth=3.2; ctx.setLineDash([8,5]);
     ctx.beginPath(); ctx.moveTo(AX,AY); ctx.lineTo(b.x,b.y-40); ctx.stroke(); ctx.setLineDash([]);
     ctx.beginPath(); ctx.arc(AX,AY,10,0,Math.PI*2); ctx.fillStyle='#d4af6a'; ctx.fill();
     ctx.beginPath(); ctx.arc(AX,AY,17,0,Math.PI*2); ctx.strokeStyle='rgba(212,175,106,.55)'; ctx.lineWidth=2; ctx.stroke();
@@ -1905,10 +1905,10 @@
     /* H = (D x I) / F, worn as physics: Drone sets amplitude,
        Interlocking sets period, forcing sets how fast swing dies. */
     var D=0.55+rnd()*0.45, I=0.6+rnd()*0.4, F=0.25+rnd()*0.75;
-    phys.amp0=0.42+D*0.34;
+    phys.amp0=0.30+D*0.20;   /* hand-swing arc, never a launch */
     phys.decay=0.08+F*0.16;
     phys.period=2.2+ (dayNum%9)*0.09 + I*0.3;
-    phys.ellip=stage.key==='Dissolution'?0.9:0.35+rnd()*0.35;
+    phys.ellip=stage.key==='Dissolution'?0.55:0.22+rnd()*0.18;
     phys.drift=0.006+D*0.012;
     reading={question:q,date:dateStr,day:dayNum,stage:stage.key,base:stage.base,note:stage.note,
              D:+D.toFixed(2),I:+I.toFixed(2),F:+F.toFixed(2),H:+((D*I)/F).toFixed(2),seed:seed.toString(16)};
@@ -1922,7 +1922,7 @@
   cv.addEventListener('pointerdown',function(ev){ var p=pos(ev), b=bob();
     if(Math.hypot(p.x-b.x,p.y-b.y)<90){ dragging=true; mode='drag'; cv.setPointerCapture(ev.pointerId); } });
   cv.addEventListener('pointermove',function(ev){ if(!dragging) return; var p=pos(ev);
-    ang=Math.max(-0.85,Math.min(0.85,(p.x-AX)/LEN)); axis=0; draw(); });
+    ang=Math.max(-0.55,Math.min(0.55,Math.atan2(p.x-AX,Math.max(60,p.y-AY)))); axis=Math.PI/2; draw(); });
   cv.addEventListener('pointerup',function(){ if(!dragging) return; dragging=false; ask(); });
   askBtn.addEventListener('click',ask);
   btn.addEventListener('click',function(){
