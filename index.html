@@ -1818,7 +1818,8 @@
   var AX=360, AY=58, LEN=430;            /* anchor + chain length on the 720 mat */
   var ang=0, vel=0, axis=0, amp=0, mode='rest', dragging=false, t0=0, answer='';
   var targetAxis=0, settleAt=0, phys={period:2.6,decay:0.16,amp0:0.62,ellip:0.55,drift:0.012}, reading=null;
-  function bob(){ return {x:AX+Math.sin(ang)*Math.cos(axis)*LEN, y:AY+Math.cos(ang)*LEN + Math.sin(ang)*Math.sin(axis)*LEN*phys.ellip}; }
+  function bob(){ /* axis 0 = north-south travel (YES), axis PI/2 = east-west (NO) */
+    return {x:AX+Math.sin(ang)*Math.sin(axis)*LEN, y:AY+Math.cos(ang)*LEN + Math.sin(ang)*Math.cos(axis)*LEN*phys.ellip}; }
   function drawCrystal(x,y,s,rot){
     ctx.save(); ctx.translate(x,y); ctx.rotate(rot);
     ctx.shadowColor='rgba(166,120,217,.9)'; ctx.shadowBlur=26;
