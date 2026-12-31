@@ -1904,7 +1904,28 @@
     var seed=fnv(q.toLowerCase()+'|'+dateStr+'|LOR-PENDULUM');
     var rnd=mulberry(seed);
     var dayNum=reduce((dateStr.replace(/-/g,'').split('').reduce(function(a,c){return a+ +c;},0)));
-    var stage=STAGES[Math.floor(rnd()*5)];
+    var stage=STAGES[Math.floor(rnd()*5)], mirrorNote='';
+    /* Mirror pendulum (ratified 2026-12-30): two eyes cannot share one
+       point. If a cord cast is sealed on this mat, she reads THAT cast
+       in the mirror — Founder's stage reflected: Inception<->Dissolution,
+       Ground<->Return, Interlocking its own witness. Axis inverted. */
+    try{
+      var pay=window.LORCast&&window.LORCast.getPayload&&window.LORCast.getPayload();
+      if(pay&&pay.points&&pay.points.length>2&&(pay.state==='read'||pay.state==='landed'||pay.state==='tracing')){
+        var fp=pay.points[pay.points.length-1], cx=pay.centre[0], cy=pay.centre[1];
+        var spread=Math.hypot(pay.points[0][0]-fp[0],pay.points[0][1]-fp[1]);
+        if(spread>40){
+          var deg=Math.atan2(fp[1]-cy,fp[0]-cx)*180/Math.PI;
+          var cordStage = deg>-135&&deg<=-45?'Inception':deg>-45&&deg<=45?'Interlocking':deg>45&&deg<=90?'Return':deg>90&&deg<=135?'Dissolution':'Ground';
+          var MIRROR={Inception:'Dissolution',Dissolution:'Inception',Ground:'Return',Return:'Ground',Interlocking:'Interlocking'};
+          var mirrored=MIRROR[cordStage];
+          stage=STAGES.filter(function(x){return x.key===mirrored;})[0];
+          mirrorNote='Mirror: cord Founder in '+cordStage+' → pendulum '+mirrored+'. ';
+          seed=fnv(JSON.stringify(pay.points)+'|'+q.toLowerCase()+'|LOR-MIRROR');
+          rnd=mulberry(seed);
+        }
+      }
+    }catch(_){}
     var jitter=(rnd()*0.44-0.22);
     targetAxis=stage.axis+jitter;
     /* H = (D x I) / F, worn as physics: Drone sets amplitude,
@@ -1920,7 +1941,7 @@
     window.__lorPendulumReading=reading;
     axis=(rnd()*0.8-0.4); mode='swing'; t0=performance.now();
     var st=document.getElementById('stageStatusText');
-    if(st) st.textContent='Day '+dayNum+' · '+stage.key+' ('+stage.base+') · H=(D×I)/F = '+reading.H+' — watch her settle. North–south YES, east–west NO.';
+    if(st) st.textContent=mirrorNote+'Day '+dayNum+' · '+stage.key+' ('+stage.base+') · H=(D×I)/F = '+reading.H+' — watch her settle. North–south YES, east–west NO.';
   }
   function pos(ev){ var r=cv.getBoundingClientRect();
     return {x:(ev.clientX-r.left)/r.width*720, y:(ev.clientY-r.top)/r.height*720}; }
