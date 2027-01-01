@@ -2,11 +2,12 @@
    Page loads are network-first so a fresh deploy shows up right away
    when online; the cached copy takes over offline (nature mode).
    Static assets are cache-first with a background refresh. */
-var CACHE = "lor-caster-v2";
+var CACHE = "lor-caster-v3";
 var CORE = [
   "./", "./index.html", "./manifest.webmanifest",
   "./lor-caster-logo-transparent.png", "./icon-192.png", "./icon-512.png",
-  "./og-card.png", "./giggles-in-the-graveyard.mp3"
+  "./og-card.png", "./giggles-in-the-graveyard.mp3",
+  "./innocence-pentad-intro-3s.mp4", "./innocence-pendulum-intro-3s.mp4"
 ];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); })
