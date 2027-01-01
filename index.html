@@ -2270,10 +2270,10 @@ function drawCover(ctx,img,zoom){
 }
 function drawBars(ctx,analyser){
   var S=1080,bars=48,totalW=760,barW=totalW/bars,gap=5;
-  var x0=(S-totalW)/2,base=S-64,maxH=210;
-  var grad=ctx.createLinearGradient(0,S-340,0,S);
+  var x0=(S-totalW)/2,base=S-18,maxH=110;
+  var grad=ctx.createLinearGradient(0,S-200,0,S);
   grad.addColorStop(0,"rgba(13,10,30,0)");grad.addColorStop(1,"rgba(13,10,30,0.82)");
-  ctx.fillStyle=grad;ctx.fillRect(0,S-340,S,340);
+  ctx.fillStyle=grad;ctx.fillRect(0,S-200,S,200);
   var data=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(data);
   for(var i=0;i<bars;i++){
     var lo=Math.floor(Math.pow(i/bars,1.6)*data.length*0.28);
